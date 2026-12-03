@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Antigravity — Multi-Model Workspace</title>
+  <meta name="theme-color" content="#0B0D11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            ag: {
+              bg: '#0B0D11',
+              panel: '#12151C',
+              surface: '#171B24',
+              hover: '#1D222E',
+              border: 'rgba(255, 255, 255, 0.08)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://js.puter.com/v2/"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #0B0D11;
+      color: #E5E7EB;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .ag-border {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .md-body p {
+      margin-bottom: 0.65rem;
+      line-height: 1.65;
+    }
+    .md-body p:last-child {
+      margin-bottom: 0;
+    }
+    .md-body h1, .md-body h2, .md-body h3 {
+      color: #F9FAFB;
+      font-weight: 600;
+      margin-top: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+    .md-body h1 { font-size: 1.1rem; }
+    .md-body h2 { font-size: 1rem; }
+    .md-body h3 { font-size: 0.92rem; }
+    .md-body ul, .md-body ol {
+      margin-left: 1.2rem;
+      margin-bottom: 0.65rem;
+    }
+    .md-body ul { list-style-type: disc; }
+    .md-body ol { list-style-type: decimal; }
+    .md-body li {
+      margin-bottom: 0.25rem;
+      line-height: 1.6;
+    }
+    .md-body strong {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .md-body code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+      color: #E2E8F0;
+    }
+    .md-body pre {
+      background: #0B0D11;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.65rem;
+      margin: 0.65rem 0;
+      overflow: hidden;
+    }
+    .md-body pre code {
+      display: block;
+      padding: 0.8rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #E2E8F0;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex bg-ag-bg text-zinc-200 selection:bg-blue-500/30">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)"
+    class="fixed inset-0 z-30 bg-black/60 backdrop-blur-[2px] hidden lg:hidden transition-opacity"></div>
+
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar"
+    class="fixed lg:static inset-y-0 left-0 z-40 w-[264px] shrink-0 bg-ag-panel border-r ag-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+    <!-- Brand Header -->
+    <div class="h-14 px-4 flex items-center justify-between border-b ag-border shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-ag-surface border ag-border flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L4 20h4.5l3.5-8 3.5 8H20L12 3z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="text-sm font-semibold text-zinc-100 tracking-tight leading-none">Antigravity</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5 truncate">Multi-Model Workspace</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-hover">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- New Task Button -->
+    <div class="p-3 shrink-0">
+      <button onclick="createNewTask()"
+        class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-ag-surface hover:bg-ag-hover border ag-border text-xs font-medium text-zinc-100 transition-colors">
+        <svg class="w-3.5 h-3.5 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Task</span>
+      </button>
+    </div>
+
+    <!-- Task History List -->
+    <div class="px-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Tasks</div>
+    <div id="taskList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5"></div>
+
+    <!-- Bottom Panel: Puter Usage & Reset + Download -->
+    <div class="p-3 border-t ag-border space-y-2.5 shrink-0 bg-ag-panel">
+      <div id="quotaCard" class="p-3 rounded-lg bg-ag-bg border ag-border">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-medium text-zinc-300">Puter Allowance</span>
+          <button id="refreshQuotaBtn" onclick="refreshPuterUsage(true)" title="Refresh usage"
+            class="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-ag-hover transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="quotaSignedOut" class="space-y-2">
+          <p class="text-[11px] text-zinc-500 leading-relaxed">Sign in with Puter to view remaining tokens &amp; reset limit.</p>
+          <button onclick="signInPuter()"
+            class="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-[11px] font-medium text-white transition-colors">
+            Sign in to view quota
+          </button>
+        </div>
+
+        <div id="quotaSignedIn" class="hidden space-y-1.5">
+          <div class="flex items-baseline justify-between text-[11px]">
+            <span id="quotaRemainingText" class="font-mono font-medium text-zinc-100">—</span>
+            <span id="quotaPercentText" class="font-mono text-zinc-400">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-ag-surface overflow-hidden">
+            <div id="quotaBar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-500 pt-0.5">
+            <span id="quotaUserText" class="truncate max-w-[115px]">Signed in</span>
+            <span>Resets monthly</span>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="downloadStandaloneHTML()"
+        class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-transparent hover:bg-ag-hover border ag-border text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Download HTML</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0 h-full bg-ag-bg">
+
+    <!-- Top Minimal Header Bar -->
+    <header class="h-14 px-3 sm:px-4 border-b ag-border bg-ag-bg/95 backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-surface transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <h1 id="headerTaskTitle" class="text-xs sm:text-sm font-medium text-zinc-200 truncate">New Task</h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="modelPills" class="hidden md:flex items-center gap-1"></div>
+
+        <div class="flex items-center p-0.5 rounded-lg bg-ag-panel border ag-border">
+          <button id="viewBtnGrid" onclick="setLayout('grid')"
+            class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100">
+            Grid
+          </button>
+          <button id="viewBtnTabs" onclick="setLayout('tabs')"
+            class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300">
+            Tabs
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile / Tablet Model Selector Row -->
+    <div id="modelPillsMobile" class="md:hidden grid grid-cols-4 gap-1.5 px-3 py-2 border-b ag-border bg-ag-bg shrink-0"></div>
+
+    <!-- Tab Selector Bar (Only visible in Tabs mode when task has messages) -->
+    <div id="tabBarWrapper" class="hidden px-3 sm:px-4 py-2 border-b ag-border bg-ag-bg shrink-0">
+      <div id="tabBar" class="max-w-3xl mx-auto grid gap-1.5"></div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 overflow-y-auto relative flex flex-col">
+
+      <!-- Empty State -->
+      <section id="emptyState" class="flex-1 flex flex-col items-center justify-center px-4 pb-28">
+        <div class="w-full max-w-2xl text-center">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-2">What are we working on?</h2>
+          <p class="text-xs sm:text-sm text-zinc-500">Ask once across GPT, Claude, Gemini, and DeepSeek.</p>
+        </div>
+      </section>
+
+      <!-- Active Task Panes -->
+      <section id="workspaceGrid" class="hidden w-full max-w-7xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+      </section>
+
+    </main>
+
+    <!-- Bottom Floating Prompt Composer -->
+    <div class="shrink-0 px-3 sm:px-4 pb-3 pt-2 bg-gradient-to-t from-ag-bg via-ag-bg to-transparent">
+      <div class="max-w-3xl mx-auto bg-ag-panel border ag-border focus-within:border-white/20 rounded-xl p-2 flex items-end gap-2 shadow-lg shadow-black/40 transition-colors">
+        <textarea id="promptInput" rows="1" placeholder="Message selected models..."
+          class="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none px-2.5 py-1.5 max-h-36 leading-relaxed"
+          oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+        <button id="sendBtn" onclick="sendPrompt()"
+          class="shrink-0 w-9 h-9 rounded-lg bg-zinc-100 hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed text-zinc-950 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & LATEST WORKING MODELS (2026)
+    // =========================================================================
+    const STORAGE_KEY = 'antigravity_tasks_v2';
+
+    const MODEL_CONFIGS = [
+      {
+        id: 'gpt',
+        name: 'GPT',
+        model: 'gpt-6-luna',
+        candidates: ['gpt-6-luna', 'gpt-5.5', 'gpt-4o-mini'],
+        dotColor: 'bg-emerald-400',
+        enabled: true
+      },
+      {
+        id: 'claude',
+        name: 'Claude',
+        model: 'claude-sonnet-5-5',
+        candidates: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-sonnet-4'],
+        dotColor: 'bg-amber-400',
+        enabled: true
+      },
+      {
+        id: 'gemini',
+        name: 'Gemini',
+        model: 'gemini-3.8-flash',
+        candidates: ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-2.5-flash'],
+        dotColor: 'bg-blue-400',
+        enabled: true
+      },
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        model: 'deepseek/deepseek-v4.1-flash',
+        candidates: [
+          'deepseek/deepseek-v4.1-flash',
+          'deepseek/deepseek-v4-pro',
+          'deepseek/deepseek-chat',
+          'deepseek-chat'
+        ],
+        dotColor: 'bg-cyan-400',
+        enabled: true
+      }
+    ];
+
+    const state = {
+      layout: window.innerWidth < 768 ? 'tabs' : 'grid',
+      activeTab: 'gpt',
+      tasks: [],
+      currentTaskId: null,
+      models: MODEL_CONFIGS.map(m => ({ ...m })),
+      puterUser: null,
+      isRunning: false
+    };
+
+    const runtimeStatus = {};
+    const runtimeReasoning = {};
+    MODEL_CONFIGS.forEach(m => {
+      runtimeStatus[m.id] = 'idle';
+      runtimeReasoning[m.id] = '';
+    });
+
+    // =========================================================================
+    // 2. INITIALIZATION & TASK HISTORY
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof puter !== 'undefined' && puter.ai) {
+        puter.ai.normalize = true;
+      }
+      loadTasksFromStorage();
+      if (state.tasks.length === 0) {
+        createNewTask(false);
+      } else {
+        selectTask(state.tasks[0].id);
+      }
+      setLayout(state.layout);
+      renderModelPills();
+      refreshPuterUsage(false);
+    });
+
+    function loadTasksFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.tasks = parsed;
+        }
+      } catch (e) {
+        state.tasks = [];
+      }
+    }
+
+    function saveTasksToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+      } catch (e) {}
+    }
+
+    function getCurrentTask() {
+      return state.tasks.find(t => t.id === state.currentTaskId) || null;
+    }
+
+    function createNewTask(focusInput = true) {
+      const id = 'task_' + Date.now();
+      const threads = {};
+      state.models.forEach(m => { threads[m.id] = []; });
+
+      const task = {
+        id,
+        title: 'New Task',
+        createdAt: Date.now(),
+        threads
+      };
+
+      state.tasks.unshift(task);
+      state.currentTaskId = id;
+      state.models.forEach(m => {
+        runtimeStatus[m.id] = 'idle';
+        runtimeReasoning[m.id] = '';
+      });
+
+      saveTasksToStorage();
+      renderTaskList();
+      renderWorkspace();
+      toggleSidebar(false);
+
+      if (focusInput) {
+        setTimeout(() => document.getElementById('promptInput')?.focus(), 50);
+      }
+    }
+
+    function selectTask(taskId) {
+      state.currentTaskId = taskId;
+      state.models.forEach(m => {
+        runtimeStatus[m.id] = 'idle';
+        runtimeReasoning[m.id] = '';
+      });
+      renderTaskList();
+      renderWorkspace();
+      toggleSidebar(false);
+    }
+
+    function deleteTask(e, taskId) {
+      e.stopPropagation();
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      if (state.currentTaskId === taskId) {
+        if (state.tasks.length > 0) {
+          state.currentTaskId = state.tasks[0].id;
+        } else {
+          createNewTask(false);
+          return;
+        }
+      }
+      saveTasksToStorage();
+      renderTaskList();
+      renderWorkspace();
+    }
+
+    function renderTaskList() {
+      const list = document.getElementById('taskList');
+      if (!list) return;
+      list.innerHTML = state.tasks.map(t => {
+        const active = t.id === state.currentTaskId;
+        return `
+          <div onclick="selectTask('${t.id}')"
+            class="group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors ${
+              active
+                ? 'bg-ag-surface text-zinc-100 font-medium'
+                : 'text-zinc-400 hover:text-zinc-200 hover:bg-ag-hover/60'
+            }">
+            <span class="truncate">${escapeHTML(t.title || 'New Task')}</span>
+            <button onclick="deleteTask(event, '${t.id}')" title="Delete task"
+              class="opacity-70 lg:opacity-0 group-hover:opacity-100 p-1 rounded text-zinc-500 hover:text-rose-400 transition-opacity shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 3. PUTER AUTH & MONTHLY ALLOWANCE WIDGET
+    // =========================================================================
+    async function signInPuter() {
+      if (typeof puter === 'undefined' || !puter.auth) {
+        showToast('Puter SDK not available.', 'warn');
+        return;
+      }
+      try {
+        await puter.auth.signIn();
+        if (puter.ai) puter.ai.normalize = true;
+        await refreshPuterUsage(true);
+      } catch (err) {
+        showToast('Sign-in was cancelled or blocked.', 'warn');
+      }
+    }
+
+    async function refreshPuterUsage(showFeedback = false) {
+      const signedOutEl = document.getElementById('quotaSignedOut');
+      const signedInEl = document.getElementById('quotaSignedIn');
+      const remainingEl = document.getElementById('quotaRemainingText');
+      const percentEl = document.getElementById('quotaPercentText');
+      const barEl = document.getElementById('quotaBar');
+      const userEl = document.getElementById('quotaUserText');
+
+      try {
+        if (typeof puter === 'undefined' || !puter.auth || !puter.auth.isSignedIn()) {
+          signedOutEl.classList.remove('hidden');
+          signedInEl.classList.add('hidden');
+          return;
+        }
+
+        const [user, usage] = await Promise.all([
+          puter.auth.getUser().catch(() => null),
+          puter.auth.getMonthlyUsage().catch(() => null)
+        ]);
+
+        state.puterUser = user;
+        signedOutEl.classList.add('hidden');
+        signedInEl.classList.remove('hidden');
+
+        if (user?.username) {
+          userEl.textContent = user.username;
+        }
+
+        const info = usage?.allowanceInfo;
+        if (info && typeof info.monthUsageAllowance === 'number' && info.monthUsageAllowance > 0) {
+          const remaining = Math.max(0, info.remaining ?? 0);
+          const total = info.monthUsageAllowance;
+          const pct = Math.min(100, Math.max(0, Math.round((remaining / total) * 100)));
+
+          remainingEl.textContent = `${formatCompactNumber(remaining)} / ${formatCompactNumber(total)}`;
+          percentEl.textContent = `${pct}%`;
+          barEl.style.width = `${pct}%`;
+
+          barEl.classList.remove('bg-blue-500', 'bg-amber-500', 'bg-rose-500');
+          if (pct <= 15) barEl.classList.add('bg-rose-500');
+          else if (pct <= 35) barEl.classList.add('bg-amber-500');
+          else barEl.classList.add('bg-blue-500');
+        } else {
+          remainingEl.textContent = 'Active';
+          percentEl.textContent = '100%';
+          barEl.style.width = '100%';
+        }
+
+        if (showFeedback) {
+          showToast('Puter allowance updated.', 'info');
+        }
+      } catch (err) {
+        if (showFeedback) {
+          showToast('Could not refresh Puter allowance.', 'warn');
+        }
+      }
+    }
+
+    function formatCompactNumber(num) {
+      if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + 'M';
+      if (num >= 1_000) return (num / 1_000).toFixed(1) + 'K';
+      return String(Math.round(num));
+    }
+
+    // =========================================================================
+    // 4. LAYOUT, SIDEBAR & MODEL SELECTOR CONTROLS
+    // =========================================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setLayout(mode) {
+      state.layout = mode;
+      const gridBtn = document.getElementById('viewBtnGrid');
+      const tabsBtn = document.getElementById('viewBtnTabs');
+      const gridSection = document.getElementById('workspaceGrid');
+
+      if (mode === 'grid') {
+        gridBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100';
+        tabsBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300';
+        gridSection.className = 'w-full max-w-7xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4';
+      } else {
+        tabsBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100';
+        gridBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300';
+        gridSection.className = 'w-full max-w-3xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 gap-3 sm:gap-4';
+      }
+
+      renderWorkspace();
+    }
+
+    function renderModelPills() {
+      const desktopEl = document.getElementById('modelPills');
+      const mobileEl = document.getElementById('modelPillsMobile');
+
+      const pillHTML = (m, isMobile) => `
+        <button onclick="toggleModel('${m.id}')"
+          class="flex items-center ${isMobile ? 'justify-center px-2 py-1.5 text-[11px]' : 'px-2.5 py-1 text-[11px]'} gap-1.5 rounded-lg border font-medium transition-colors shrink-0 ${
+            m.enabled
+              ? 'bg-ag-surface border-white/15 text-zinc-100'
+              : 'bg-transparent ag-border text-zinc-500 hover:text-zinc-300'
+          }">
+          <span class="w-1.5 h-1.5 rounded-full shrink-0 ${m.enabled ? m.dotColor : 'bg-zinc-600'}"></span>
+          <span class="truncate">${m.name}</span>
+        </button>
+      `;
+
+      if (desktopEl) {
+        desktopEl.innerHTML = state.models.map(m => pillHTML(m, false)).join('');
+      }
+      if (mobileEl) {
+        mobileEl.innerHTML = state.models.map(m => pillHTML(m, true)).join('');
+      }
+    }
+
+    function toggleModel(modelId) {
+      const m = state.models.find(x => x.id === modelId);
+      if (!m) return;
+      const enabledCount = state.models.filter(x => x.enabled).length;
+      if (m.enabled && enabledCount === 1) {
+        showToast('Keep at least one model active.', 'warn');
+        return;
+      }
+      m.enabled = !m.enabled;
+      if (!m.enabled && state.activeTab === modelId) {
+        const next = state.models.find(x => x.enabled);
+        if (next) state.activeTab = next.id;
+      }
+      renderModelPills();
+      renderWorkspace();
+    }
+
+    function selectTab(modelId) {
+      state.activeTab = modelId;
+      renderWorkspace();
+    }
+
+    function changeModelVersion(modelId, newModelId) {
+      const m = state.models.find(x => x.id === modelId);
+      if (!m) return;
+      m.model = newModelId;
+      const label = document.getElementById(`model-slug-${modelId}`);
+      if (label) label.textContent = newModelId;
+    }
+
+    // =========================================================================
+    // 5. WORKSPACE RENDERING
+    // =========================================================================
+    function hasAnyMessages(task) {
+      if (!task) return false;
+      return state.models.some(m => Array.isArray(task.threads?.[m.id]) && task.threads[m.id].length > 0);
+    }
+
+    function renderWorkspace() {
+      const task = getCurrentTask();
+      const titleEl = document.getElementById('headerTaskTitle');
+      const emptyEl = document.getElementById('emptyState');
+      const gridEl = document.getElementById('workspaceGrid');
+      const tabWrapper = document.getElementById('tabBarWrapper');
+      const tabBar = document.getElementById('tabBar');
+
+      if (titleEl) {
+        titleEl.textContent = task?.title || 'New Task';
+      }
+
+      if (!task || !hasAnyMessages(task)) {
+        emptyEl.classList.remove('hidden');
+        gridEl.classList.add('hidden');
+        tabWrapper.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridEl.classList.remove('hidden');
+
+      const enabledModels = state.models.filter(m => m.enabled);
+      if (!enabledModels.some(m => m.id === state.activeTab) && enabledModels.length > 0) {
+        state.activeTab = enabledModels[0].id;
+      }
+
+      if (state.layout === 'tabs') {
+        tabWrapper.classList.remove('hidden');
+        tabBar.style.gridTemplateColumns = `repeat(${enabledModels.length}, minmax(0, 1fr))`;
+        tabBar.innerHTML = enabledModels.map(m => {
+          const isActive = state.activeTab === m.id;
+          const st = runtimeStatus[m.id] || 'idle';
+          const busy = st === 'thinking' || st === 'streaming' || st === 'queued';
+          return `
+            <button onclick="selectTab('${m.id}')"
+              class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-medium border transition-colors ${
+                isActive
+                  ? 'bg-ag-surface border-white/15 text-zinc-100'
+                  : 'bg-ag-panel border-transparent text-zinc-400 hover:text-zinc-200'
+              }">
+              <span class="w-1.5 h-1.5 rounded-full ${m.dotColor} ${busy ? 'animate-pulse' : ''}"></span>
+              <span class="truncate">${m.name}</span>
+            </button>
+          `;
+        }).join('');
+      } else {
+        tabWrapper.classList.add('hidden');
+      }
+
+      const visibleModels = state.layout === 'tabs'
+        ? enabledModels.filter(m => m.id === state.activeTab)
+        : enabledModels;
+
+      gridEl.innerHTML = visibleModels.map(m => {
+        const messages = task.threads?.[m.id] || [];
+        return `
+          <article id="pane-${m.id}" class="flex flex-col rounded-xl bg-ag-panel border ag-border overflow-hidden min-h-[280px] max-h-[68vh]">
+            <div class="h-11 px-3.5 border-b ag-border bg-ag-surface/60 flex items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${m.dotColor}"></span>
+                <span class="text-xs font-semibold text-zinc-100 shrink-0">${m.name}</span>
+                <select onchange="changeModelVersion('${m.id}', this.value)"
+                  class="bg-transparent text-[11px] font-mono text-zinc-400 hover:text-zinc-200 focus:outline-none truncate max-w-[140px] sm:max-w-[180px] cursor-pointer">
+                  ${m.candidates.map(slug => `
+                    <option value="${slug}" class="bg-ag-panel text-zinc-200" ${slug === m.model ? 'selected' : ''}>${slug}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="status-${m.id}" class="text-[10px] font-mono px-2 py-0.5 rounded bg-ag-bg border ag-border text-zinc-400">Ready</span>
+                <button onclick="copyLatestReply('${m.id}')" title="Copy reply"
+                  class="p-1 rounded text-zinc-400 hover:text-zinc-100 hover:bg-ag-hover transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="thread-${m.id}" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm">
+              ${renderThreadHTML(m.id, messages)}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      visibleModels.forEach(m => {
+        updateStatusBadge(m.id);
+        const el = document.getElementById(`thread-${m.id}`);
+        if (el) el.scrollTop = el.scrollHeight;
+      });
+    }
+
+    function renderThreadHTML(modelId, messages) {
+      if (!messages || messages.length === 0) {
+        return `<div class="text-xs text-zinc-500">No messages yet.</div>`;
+      }
+
+      const lastIndex = messages.length - 1;
+      const st = runtimeStatus[modelId] || 'idle';
+      const reasoningText = runtimeReasoning[modelId] || '';
+
+      return messages.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[88%] px-3 py-2 rounded-xl rounded-tr-sm bg-ag-surface border ag-border text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap">${escapeHTML(msg.content)}</div>
+            </div>
+          `;
+        }
+
+        if (msg.error) {
+          return `
+            <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 space-y-2">
+              <div class="font-medium text-rose-300">Error</div>
+              <div class="text-rose-200/90 break-words">${escapeHTML(msg.error)}</div>
+              <button onclick="retryModel('${modelId}')"
+                class="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 font-medium transition-colors">
+                Retry
+              </button>
+            </div>
+          `;
+        }
+
+        const isActiveLast = (idx === lastIndex) && (st === 'queued' || st === 'thinking' || st === 'streaming');
+        const showReasoning = (idx === lastIndex) && reasoningText && (!msg.content || msg.content.trim().length === 0);
+
+        let statusLine = '';
+        if (isActiveLast && !msg.content && !showReasoning) {
+          const label = st === 'queued' ? 'Queued...' : 'Thinking...';
+          statusLine = `<span class="text-xs text-zinc-500">${label}</span>`;
+        }
+
+        const reasoningBlock = showReasoning
+          ? `<div class="p-2.5 rounded-lg bg-ag-bg border ag-border text-xs text-zinc-400 font-mono whitespace-pre-wrap leading-relaxed">${escapeHTML(reasoningText)}</div>`
+          : '';
+
+        const answerBlock = msg.content
+          ? `<div class="md-body text-xs sm:text-[13.5px] text-zinc-200">${renderMarkdown(msg.content)}</div>`
+          : '';
+
+        return `
+          <div class="space-y-2">
+            ${reasoningBlock}
+            ${answerBlock}
+            ${statusLine}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateStatusBadge(modelId) {
+      const badge = document.getElementById(`status-${modelId}`);
+      if (!badge) return;
+      const st = runtimeStatus[modelId] || 'idle';
+
+      if (st === 'queued') {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 border ag-border text-zinc-400';
+        badge.textContent = 'Queued';
+      } else if (st === 'thinking') {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-300';
+        badge.textContent = 'Thinking';
+      } else if (st === 'streaming') {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/25 text-blue-300';
+        badge.textContent = 'Streaming';
+      } else if (st === 'done') {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-300';
+        badge.textContent = 'Done';
+      } else if (st === 'error') {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/25 text-rose-300';
+        badge.textContent = 'Error';
+      } else {
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-ag-bg border ag-border text-zinc-400';
+        badge.textContent = 'Ready';
+      }
+    }
+
+    function refreshModelThreadDOM(modelId) {
+      const task = getCurrentTask();
+      if (!task) return;
+      updateStatusBadge(modelId);
+      const threadEl = document.getElementById(`thread-${modelId}`);
+      if (threadEl) {
+        threadEl.innerHTML = renderThreadHTML(modelId, task.threads[modelId] || []);
+        threadEl.scrollTop = threadEl.scrollHeight;
+      }
+    }
+
+    // =========================================================================
+    // 6. PARALLEL EXECUTION WITH CONCURRENCY LIMIT & MODEL FALLBACK
+    // =========================================================================
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendPrompt();
+      }
+    }
+
+    async function sendPrompt() {
+      if (state.isRunning) return;
+      const input = document.getElementById('promptInput');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      const task = getCurrentTask();
+      if (!task) return;
+
+      const enabledModels = state.models.filter(m => m.enabled);
+      if (enabledModels.length === 0) {
+        showToast('Select at least one model.', 'warn');
+        return;
+      }
+
+      if (task.title === 'New Task') {
+        task.title = prompt.length > 36 ? prompt.slice(0, 36).trim() + '…' : prompt;
+        saveTasksToStorage();
+        renderTaskList();
+      }
+
+      input.value = '';
+      input.style.height = 'auto';
+      state.isRunning = true;
+      document.getElementById('sendBtn').disabled = true;
+
+      // Initialize user + empty assistant turn on all enabled models
+      const assistantRefs = {};
+      enabledModels.forEach(m => {
+        if (!Array.isArray(task.threads[m.id])) task.threads[m.id] = [];
+        task.threads[m.id].push({ role: 'user', content: prompt });
+        const replyObj = { role: 'assistant', content: '', error: null };
+        task.threads[m.id].push(replyObj);
+        assistantRefs[m.id] = replyObj;
+        runtimeStatus[m.id] = 'queued';
+        runtimeReasoning[m.id] = '';
+      });
+
+      saveTasksToStorage();
+      renderWorkspace();
+
+      // Limit concurrent Puter requests to 2 so free-tier concurrency limits never reject
+      const maxConcurrent = 2;
+      let cursor = 0;
+
+      async function worker() {
+        while (cursor < enabledModels.length) {
+          const modelObj = enabledModels[cursor++];
+          await executeSingleModel(task, modelObj, assistantRefs[modelObj.id]);
+        }
+      }
+
+      const workers = Array.from(
+        { length: Math.min(maxConcurrent, enabledModels.length) },
+        () => worker()
+      );
+      await Promise.allSettled(workers);
+
+      state.isRunning = false;
+      document.getElementById('sendBtn').disabled = false;
+      saveTasksToStorage();
+      refreshPuterUsage(false);
+    }
+
+    async function retryModel(modelId) {
+      if (state.isRunning) return;
+      const task = getCurrentTask();
+      const modelObj = state.models.find(m => m.id === modelId);
+      if (!task || !modelObj) return;
+
+      const thread = task.threads[modelId] || [];
+      if (thread.length < 2) return;
+
+      const last = thread[thread.length - 1];
+      if (last.role === 'assistant') thread.pop();
+      const prevUser = thread[thread.length - 1];
+      if (!prevUser || prevUser.role !== 'user') return;
+      thread.pop();
+
+      const replyObj = { role: 'assistant', content: '', error: null };
+      thread.push({ role: 'user', content: prevUser.content });
+      thread.push(replyObj);
+
+      state.isRunning = true;
+      document.getElementById('sendBtn').disabled = true;
+      runtimeStatus[modelId] = 'thinking';
+      runtimeReasoning[modelId] = '';
+      refreshModelThreadDOM(modelId);
+
+      await executeSingleModel(task, modelObj, replyObj);
+
+      state.isRunning = false;
+      document.getElementById('sendBtn').disabled = false;
+      saveTasksToStorage();
+      refreshPuterUsage(false);
+    }
+
+    function extractTextFromChunk(part) {
+      if (!part) return { text: '', reasoning: '' };
+      let text = '';
+      let reasoning = '';
+
+      if (typeof part === 'string') {
+        return { text: part, reasoning: '' };
+      }
+
+      if (typeof part.reasoning === 'string') {
+        reasoning += part.reasoning;
+      } else if (part.reasoning && typeof part.reasoning.text === 'string') {
+        reasoning += part.reasoning.text;
+      }
+
+      const delta = part.choices?.[0]?.delta;
+      if (delta) {
+        if (typeof delta.reasoning_content === 'string') reasoning += delta.reasoning_content;
+        if (typeof delta.reasoning === 'string') reasoning += delta.reasoning;
+        if (typeof delta.content === 'string') text += delta.content;
+      }
+
+      if (part.type === 'text' && typeof part.text === 'string') {
+        text += part.text;
+      } else if (part.type === 'reasoning' && typeof part.text === 'string') {
+        reasoning += part.text;
+      } else {
+        if (!text && typeof part.text === 'string') text += part.text;
+        if (!text && typeof part.content === 'string') text += part.content;
+        if (part.message) {
+          if (typeof part.message.content === 'string') {
+            text += part.message.content;
+          } else if (Array.isArray(part.message.content)) {
+            for (const item of part.message.content) {
+              if (item?.type === 'text' && typeof item.text === 'string') text += item.text;
+              if (item?.type === 'reasoning' && typeof item.text === 'string') reasoning += item.text;
+            }
+          }
+        }
+      }
+
+      return { text, reasoning };
+    }
+
+    function extractFinalText(response) {
+      if (!response) return '';
+      if (typeof response === 'string') return response;
+
+      const choiceMsg = response.choices?.[0]?.message;
+      if (choiceMsg) {
+        if (typeof choiceMsg.content === 'string' && choiceMsg.content) return choiceMsg.content;
+        if (Array.isArray(choiceMsg.content)) {
+          const joined = choiceMsg.content
+            .filter(i => i?.type === 'text' && typeof i.text === 'string')
+            .map(i => i.text)
+            .join('');
+          if (joined) return joined;
+        }
+      }
+
+      if (typeof response.text === 'string' && response.text) return response.text;
+      if (typeof response.message?.content === 'string' && response.message.content) {
+        return response.message.content;
+      }
+      if (Array.isArray(response.message?.content)) {
+        return response.message.content
+          .filter(i => i?.type === 'text' && typeof i.text === 'string')
+          .map(i => i.text)
+          .join('');
+      }
+      if (typeof response.content === 'string' && response.content) return response.content;
+
+      return '';
+    }
+
+    async function executeSingleModel(task, modelObj, replyObj) {
+      const modelId = modelObj.id;
+      runtimeStatus[modelId] = 'thinking';
+      runtimeReasoning[modelId] = '';
+      refreshModelThreadDOM(modelId);
+
+      if (typeof puter === 'undefined' || !puter.ai || typeof puter.ai.chat !== 'function') {
+        replyObj.error = 'Puter.js SDK did not load. Check your connection and reload.';
+        runtimeStatus[modelId] = 'error';
+        refreshModelThreadDOM(modelId);
+        return;
+      }
+
+      // Auto-sign in if not already signed in when user sends first live prompt
+      if (puter.auth && typeof puter.auth.isSignedIn === 'function' && !puter.auth.isSignedIn()) {
+        try {
+          await puter.auth.signIn();
+          if (puter.ai) puter.ai.normalize = true;
+          await refreshPuterUsage(false);
+        } catch (authErr) {
+          replyObj.error = 'Puter sign-in required to send live prompts.';
+          runtimeStatus[modelId] = 'error';
+          refreshModelThreadDOM(modelId);
+          return;
+        }
+      }
+
+      const historyMessages = (task.threads[modelId] || [])
+        .slice(0, -1)
+        .filter(m => !m.error && typeof m.content === 'string' && m.content.trim().length > 0)
+        .map(m => ({ role: m.role, content: m.content }));
+
+      const candidateList = [modelObj.model, ...(modelObj.candidates || [])].filter(
+        (v, i, arr) => Boolean(v) && arr.indexOf(v) === i
+      );
+
+      let lastError = null;
+
+      for (const candidateModel of candidateList) {
+        replyObj.content = '';
+        runtimeReasoning[modelId] = '';
+        runtimeStatus[modelId] = 'thinking';
+        refreshModelThreadDOM(modelId);
+
+        try {
+          const streamResp = await puter.ai.chat(historyMessages, {
+            model: candidateModel,
+            stream: true,
+            normalize: true
+          });
+
+          if (streamResp && typeof streamResp[Symbol.asyncIterator] === 'function') {
+            for await (const part of streamResp) {
+              const extracted = extractTextFromChunk(part);
+              if (extracted.reasoning) {
+                runtimeReasoning[modelId] += extracted.reasoning;
+                if (!replyObj.content) {
+                  runtimeStatus[modelId] = 'thinking';
+                }
+                refreshModelThreadDOM(modelId);
+              }
+              if (extracted.text) {
+                replyObj.content += extracted.text;
+                runtimeStatus[modelId] = 'streaming';
+                refreshModelThreadDOM(modelId);
+              }
+            }
+          } else {
+            replyObj.content = extractFinalText(streamResp);
+          }
+
+          // If streaming produced no final text, fall back to a non-streaming call
+          if (!replyObj.content || !replyObj.content.trim()) {
+            runtimeStatus[modelId] = 'thinking';
+            refreshModelThreadDOM(modelId);
+            const fallbackResp = await puter.ai.chat(historyMessages, {
+              model: candidateModel,
+              stream: false,
+              normalize: true
+            });
+            const finalTxt = extractFinalText(fallbackResp);
+            if (finalTxt && finalTxt.trim()) {
+              replyObj.content = finalTxt;
+            } else if (runtimeReasoning[modelId] && runtimeReasoning[modelId].trim()) {
+              replyObj.content = runtimeReasoning[modelId].trim();
+            }
+          }
+
+          if (replyObj.content && replyObj.content.trim()) {
+            modelObj.model = candidateModel;
+            const selectEl = document.querySelector(`#pane-${modelId} select`);
+            if (selectEl) selectEl.value = candidateModel;
+            runtimeStatus[modelId] = 'done';
+            refreshModelThreadDOM(modelId);
+            return;
+          }
+
+          lastError = `${candidateModel} returned an empty response.`;
+        } catch (err) {
+          lastError = err?.message || err?.error?.message || String(err);
+        }
+      }
+
+      replyObj.error = lastError || `All candidate models failed for ${modelObj.name}.`;
+      runtimeStatus[modelId] = 'error';
+      refreshModelThreadDOM(modelId);
+    }
+
+    // =========================================================================
+    // 7. MARKDOWN RENDERER, COPY & EXPORT
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(text) {
+      if (!text) return '';
+      const codeBlocks = [];
+      let processed = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeCode = escapeHTML(code.trimEnd());
+        const encoded = encodeURIComponent(code.trimEnd());
+        codeBlocks.push(`
+          <pre><div class="flex items-center justify-between px-3 py-1.5 bg-ag-surface border-b ag-border text-[10px] text-zinc-400">
+            <span class="font-mono uppercase">${escapeHTML(lang || 'code')}</span>
+            <button onclick="copyText(decodeURIComponent('${encoded}'))" class="hover:text-zinc-100 transition-colors">Copy</button>
+          </div><code>${safeCode}</code></pre>
+        `);
+        return `__CODEBLOCK_${idx}__`;
+      });
+
+      processed = escapeHTML(processed);
+      processed = processed.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+      processed = processed.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+      processed = processed.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+      processed = processed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      processed = processed.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      processed = processed.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+      processed = processed.replace(/(?:^|\n)((?:- .+(?:\n|$))+)/g, (_, block) => {
+        const items = block.trim().split('\n').map(line => `<li>${line.replace(/^- /, '')}</li>`).join('');
+        return `\n<ul>${items}</ul>\n`;
+      });
+
+      processed = processed.replace(/(?:^|\n)((?:\d+\. .+(?:\n|$))+)/g, (_, block) => {
+        const items = block.trim().split('\n').map(line => `<li>${line.replace(/^\d+\. /, '')}</li>`).join('');
+        return `\n<ol>${items}</ol>\n`;
+      });
+
+      processed = processed
+        .split(/\n{2,}/)
+        .map(block => {
+          const trimmed = block.trim();
+          if (!trimmed) return '';
+          if (/^<(h[1-3]|ul|ol|pre)|^__CODEBLOCK_/.test(trimmed)) return trimmed;
+          return `<p>${trimmed.replace(/\n/g, '<br/>')}</p>`;
+        })
+        .join('');
+
+      codeBlocks.forEach((html, idx) => {
+        processed = processed.replace(`__CODEBLOCK_${idx}__`, html);
+      });
+
+      return processed;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Copied.', 'success'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied.', 'success');
+      } catch (e) {
+        showToast('Copy failed.', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyLatestReply(modelId) {
+      const task = getCurrentTask();
+      const thread = task?.threads?.[modelId] || [];
+      const lastAssistant = [...thread].reverse().find(m => m.role === 'assistant' && m.content);
+      if (!lastAssistant) {
+        showToast('Nothing to copy yet.', 'info');
+        return;
+      }
+      copyText(lastAssistant.content);
+    }
+
+    function downloadStandaloneHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded index.html', 'success');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-ag-panel border-emerald-500/30 text-emerald-200',
+        warn: 'bg-ag-panel border-amber-500/30 text-amber-200',
+        info: 'bg-ag-panel border-white/15 text-zinc-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3 py-2 rounded-lg border text-xs font-medium shadow-lg ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2500);
+    }
+  </script>
+</body>
+</html>

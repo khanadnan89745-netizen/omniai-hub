@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>OmniAI Hub — Multi-AI Chat</title>
-  <meta name="theme-color" content="#09090b" />
+  <title>Antigravity — Multi-Model Workspace</title>
+  <meta name="theme-color" content="#0B0D11" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="OmniAI Hub" />
 
-  <!-- Inter Font -->
+  <!-- Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,42 +21,58 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
-        },
-      },
+          colors: {
+            ag: {
+              bg: '#0B0D11',
+              panel: '#12151C',
+              surface: '#171B24',
+              hover: '#1D222E',
+              border: 'rgba(255, 255, 255, 0.08)',
+            }
+          }
+        }
+      }
     };
   </script>
 
-  <!-- Puter.js v2 SDK (No API Keys Required) -->
+  <!-- Puter.js v2 SDK -->
   <script src="https://js.puter.com/v2/"></script>
 
   <style>
+    :root {
+      color-scheme: dark;
+    }
+
     body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #09090b;
-      color: #f4f4f5;
+      background-color: #0B0D11;
+      color: #E5E7EB;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Sleek custom scrollbars */
+    .ag-border {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Minimal scrollbars */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(113, 113, 122, 0.35);
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(161, 161, 170, 0.55);
+      background: rgba(255, 255, 255, 0.22);
     }
-
-    /* Hide scrollbar for horizontal pill bar */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -66,163 +81,450 @@
       scrollbar-width: none;
     }
 
-    /* Markdown content styling inside AI cards */
-    .md-content p {
+    /* Crisp Markdown Styling */
+    .md-body p {
       margin-bottom: 0.65rem;
-      line-height: 1.6;
+      line-height: 1.65;
     }
-    .md-content p:last-child {
+    .md-body p:last-child {
       margin-bottom: 0;
     }
-    .md-content h1, .md-content h2, .md-content h3 {
+    .md-body h1, .md-body h2, .md-body h3 {
+      color: #F9FAFB;
       font-weight: 600;
-      color: #fafafa;
       margin-top: 0.9rem;
       margin-bottom: 0.4rem;
     }
-    .md-content h1 { font-size: 1.15rem; }
-    .md-content h2 { font-size: 1.05rem; }
-    .md-content h3 { font-size: 0.95rem; }
-    .md-content ul, .md-content ol {
-      margin-left: 1.25rem;
+    .md-body h1 { font-size: 1.1rem; }
+    .md-body h2 { font-size: 1rem; }
+    .md-body h3 { font-size: 0.92rem; }
+    .md-body ul, .md-body ol {
+      margin-left: 1.2rem;
       margin-bottom: 0.65rem;
     }
-    .md-content ul { list-style-type: disc; }
-    .md-content ol { list-style-type: decimal; }
-    .md-content li {
+    .md-body ul { list-style-type: disc; }
+    .md-body ol { list-style-type: decimal; }
+    .md-body li {
       margin-bottom: 0.25rem;
-      line-height: 1.55;
+      line-height: 1.6;
     }
-    .md-content code.inline-code {
+    .md-body strong {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .md-body code.inline-code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.82em;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 0.15rem 0.35rem;
-      border-radius: 0.375rem;
-      color: #e4e4e7;
-    }
-    .md-content pre {
-      background: #121216;
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 0.75rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.35rem;
+      color: #E2E8F0;
+    }
+    .md-body pre {
+      background: #0B0D11;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.65rem;
       margin: 0.65rem 0;
       overflow: hidden;
     }
-    .md-content pre code {
+    .md-body pre code {
       display: block;
-      padding: 0.85rem;
+      padding: 0.8rem;
       overflow-x: auto;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      line-height: 1.5;
-      color: #e4e4e7;
-    }
-    .md-content strong {
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    /* Subtle pulse for streaming cursor */
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-    .stream-cursor {
-      display: inline-block;
-      width: 6px;
-      height: 14px;
-      background: currentColor;
-      vertical-align: middle;
-      margin-left: 2px;
-      border-radius: 2px;
-      animation: blink 0.9s infinite;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #E2E8F0;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30">
+<body class="h-screen w-screen overflow-hidden flex bg-ag-bg text-zinc-200 selection:bg-blue-500/30">
 
-  <!-- Sticky Top Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-xl bg-zinc-950/85 border-b border-zinc-800/80">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
-      <!-- Left: Brand -->
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)"
+    class="fixed inset-0 z-30 bg-black/60 backdrop-blur-[2px] hidden lg:hidden transition-opacity"></div>
+
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar"
+    class="fixed lg:static inset-y-0 left-0 z-40 w-[264px] shrink-0 bg-ag-panel border-r ag-border flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+    <!-- Brand Header -->
+    <div class="h-14 px-4 flex items-center justify-between border-b ag-border shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        <div class="w-7 h-7 rounded-lg bg-ag-surface border ag-border flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L4 20h4.5l3.5-8 3.5 8H20L12 3z" />
           </svg>
         </div>
         <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">OmniAI Hub</h1>
-          <p class="text-[10px] text-zinc-400 leading-none hidden sm:block">Zero-API Multi-Model Workspace</p>
+          <div class="text-sm font-semibold text-zinc-100 tracking-tight leading-none">Antigravity</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5 truncate">Multi-Model Workspace</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-hover">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- New Task Button -->
+    <div class="p-3 shrink-0">
+      <button onclick="createNewTask()"
+        class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-ag-surface hover:bg-ag-hover border ag-border text-xs font-medium text-zinc-100 transition-colors">
+        <svg class="w-3.5 h-3.5 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Task</span>
+      </button>
+    </div>
+
+    <!-- Task History List -->
+    <div class="px-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Tasks</div>
+    <div id="taskList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Bottom Panel: Puter Usage & Reset + Download -->
+    <div class="p-3 border-t ag-border space-y-2.5 shrink-0 bg-ag-panel">
+      <!-- Puter Quota Card -->
+      <div id="quotaCard" class="p-3 rounded-lg bg-ag-bg border ag-border">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-medium text-zinc-300">Puter Allowance</span>
+          <button id="refreshQuotaBtn" onclick="refreshPuterUsage(true)" title="Refresh usage"
+            class="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-ag-hover transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Signed-Out State -->
+        <div id="quotaSignedOut" class="space-y-2">
+          <p class="text-[11px] text-zinc-500 leading-relaxed">Sign in with Puter to view remaining tokens &amp; reset limit.</p>
+          <button onclick="signInPuter()"
+            class="w-full py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-[11px] font-medium text-white transition-colors">
+            Sign in to view quota
+          </button>
+        </div>
+
+        <!-- Signed-In State -->
+        <div id="quotaSignedIn" class="hidden space-y-1.5">
+          <div class="flex items-baseline justify-between text-[11px]">
+            <span id="quotaRemainingText" class="font-mono font-medium text-zinc-100">—</span>
+            <span id="quotaPercentText" class="font-mono text-zinc-400">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-ag-surface overflow-hidden">
+            <div id="quotaBar" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-500 pt-0.5">
+            <span id="quotaUserText" class="truncate max-w-[115px]">Signed in</span>
+            <span>Resets monthly</span>
+          </div>
         </div>
       </div>
 
-      <!-- Right: Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Demo Mode Toggle -->
-        <button id="demoToggleBtn" onclick="toggleDemoMode()" title="Simulate parallel streaming without Puter sign-in"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-all bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700">
-          <span id="demoDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
-          <span>Demo</span>
-        </button>
+      <!-- Compact Download HTML Button -->
+      <button onclick="downloadStandaloneHTML()"
+        class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-transparent hover:bg-ag-hover border ag-border text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Download HTML</span>
+      </button>
+    </div>
+  </aside>
 
-        <!-- Layout Toggle (Grid vs Tabs) -->
-        <button id="layoutToggleBtn" onclick="toggleLayout()" title="Switch between Grid/Stacked and Tabbed view"
-          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
-          <svg id="layoutIconGrid" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
-          </svg>
-          <svg id="layoutIconTabs" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v6M15 4v6" />
-          </svg>
-        </button>
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0 h-full bg-ag-bg">
 
-        <!-- Settings Modal Trigger -->
-        <button onclick="openSettingsModal()" title="Configure Models"
-          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
+    <!-- Top Minimal Header Bar -->
+    <header class="h-14 px-3 sm:px-4 border-b ag-border bg-ag-bg/95 backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Mobile Sidebar Toggle -->
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-surface transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <circle cx="12" cy="12" r="3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
+        <h1 id="headerTaskTitle" class="text-xs sm:text-sm font-medium text-zinc-200 truncate">New Task</h1>
+      </div>
 
-        <!-- Export / Download HTML -->
-        <button onclick="openExportModal()" title="Export & Deploy HTML"
-          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-        </button>
+      <!-- Right Controls: Model Pills + View Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Model Selector Pills (Desktop inline, scrollable on small screens) -->
+        <div id="modelPills" class="hidden sm:flex items-center gap-1">
+          <!-- Populated by JS -->
+        </div>
 
-        <!-- New Chat -->
-        <button onclick="resetChat()" title="New Chat"
-          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-        </button>
+        <!-- View Toggle (Grid vs Tabs) -->
+        <div class="flex items-center p-0.5 rounded-lg bg-ag-panel border ag-border">
+          <button id="viewBtnGrid" onclick="setLayout('grid')"
+            class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100">
+            Grid
+          </button>
+          <button id="viewBtnTabs" onclick="setLayout('tabs')"
+            class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300">
+            Tabs
+          </button>
+        </div>
+      </div>
+    </header>
 
-        <!-- Puter Auth Button -->
-        <button id="authBtn" onclick="handlePuterAuth()"
-          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 transition-all">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+    <!-- Mobile Model Selector Row -->
+    <div id="modelPillsMobile" class="sm:hidden flex items-center gap-1.5 px-3 py-2 border-b ag-border bg-ag-bg overflow-x-auto no-scrollbar shrink-0">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Tab Selector Bar (Only visible in Tabs mode when task is active) -->
+    <div id="tabBarWrapper" class="hidden px-3 sm:px-4 py-2 border-b ag-border bg-ag-bg shrink-0">
+      <div id="tabBar" class="max-w-3xl mx-auto grid gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 overflow-y-auto relative flex flex-col">
+
+      <!-- Empty State -->
+      <section id="emptyState" class="flex-1 flex flex-col items-center justify-center px-4 pb-28">
+        <div class="w-full max-w-2xl text-center">
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-2">What are we working on?</h2>
+          <p class="text-xs sm:text-sm text-zinc-500">Ask once across GPT, Claude, Gemini, and DeepSeek.</p>
+        </div>
+      </section>
+
+      <!-- Active Task Panes -->
+      <section id="workspaceGrid" class="hidden w-full max-w-7xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+        <!-- Populated by JS -->
+      </section>
+
+    </main>
+
+    <!-- Bottom Floating Prompt Composer -->
+    <div class="shrink-0 px-3 sm:px-4 pb-3 pt-2 bg-gradient-to-t from-ag-bg via-ag-bg to-transparent">
+      <div class="max-w-3xl mx-auto bg-ag-panel border ag-border focus-within:border-white/20 rounded-xl p-2 flex items-end gap-2 shadow-lg shadow-black/40 transition-colors">
+        <textarea id="promptInput" rows="1" placeholder="Message selected models..."
+          class="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none px-2.5 py-1.5 max-h-36 leading-relaxed"
+          oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+        <button id="sendBtn" onclick="sendPrompt()"
+          class="shrink-0 w-9 h-9 rounded-lg bg-zinc-100 hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed text-zinc-950 flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
           </svg>
-          <span id="authBtnText" class="max-w-[80px] truncate">Sign In</span>
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- Sandbox / Demo Mode Banner (Shown automatically if Puter popup is blocked) -->
-  <div id="sandboxBanner" class="hidden bg-amber-500/10 border-b border-amber-500/25 px-4 py-2.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
-      <div class="flex items-center gap-2">
-        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span>Preview sandbox blocked Puter's sign-in popup. Enable <strong>Demo Mode</strong> to test parallel streaming here, or download the HTML to host live!</span>
+  </div>
+
+  <!-- Minimal Toast Container -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'antigravity_tasks_v1';
+
+    const MODEL_CONFIGS = [
+      {
+        id: 'gpt',
+        name: 'GPT',
+        model: 'gpt-4o-mini',
+        fallbackModel: 'gpt-4o',
+        dotColor: 'bg-emerald-400',
+        enabled: true
+      },
+      {
+        id: 'claude',
+        name: 'Claude',
+        model: 'claude-sonnet-4',
+        fallbackModel: 'anthropic/claude-sonnet-4',
+        dotColor: 'bg-amber-400',
+        enabled: true
+      },
+      {
+        id: 'gemini',
+        name: 'Gemini',
+        model: 'gemini-2.5-flash',
+        fallbackModel: 'google/gemini-2.5-flash',
+        dotColor: 'bg-blue-400',
+        enabled: true
+      },
+      {
+        id: 'deepseek',
+        name: 'DeepSeek',
+        model: 'deepseek/deepseek-v4.1-flash',
+        fallbackModel: 'deepseek/deepseek-chat',
+        dotColor: 'bg-cyan-400',
+        enabled: true
+      }
+    ];
+
+    const state = {
+      layout: window.innerWidth < 768 ? 'tabs' : 'grid',
+      activeTab: 'gpt',
+      tasks: [],
+      currentTaskId: null,
+      models: MODEL_CONFIGS.map(m => ({ ...m })),
+      puterUser: null
+    };
+
+    // Runtime status per model for the active task (not persisted)
+    const runtimeStatus = {};
+    MODEL_CONFIGS.forEach(m => {
+      runtimeStatus[m.id] = 'idle'; // 'idle' | 'queued' | 'thinking' | 'streaming' | 'done' | 'error'
+    });
+
+    // =========================================================================
+    // 2. INITIALIZATION & STORAGE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadTasksFromStorage();
+      if (state.tasks.length === 0) {
+        createNewTask(false);
+      } else {
+        selectTask(state.tasks[0].id);
+      }
+      setLayout(state.layout);
+      renderModelPills();
+      refreshPuterUsage(false);
+    });
+
+    function loadTasksFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.tasks = parsed;
+        }
+      } catch (e) {
+        state.tasks = [];
+      }
+    }
+
+    function saveTasksToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getCurrentTask() {
+      return state.tasks.find(t => t.id === state.currentTaskId) || null;
+    }
+
+    function createNewTask(focusInput = true) {
+      const id = 'task_' + Date.now();
+      const threads = {};
+      state.models.forEach(m => { threads[m.id] = []; });
+
+      const task = {
+        id,
+        title: 'New Task',
+        createdAt: Date.now(),
+        threads
+      };
+
+      state.tasks.unshift(task);
+      state.currentTaskId = id;
+      state.models.forEach(m => { runtimeStatus[m.id] = 'idle'; });
+
+      saveTasksToStorage();
+      renderTaskList();
+      renderWorkspace();
+      toggleSidebar(false);
+
+      if (focusInput) {
+        setTimeout(() => document.getElementById('promptInput')?.focus(), 50);
+      }
+    }
+
+    function selectTask(taskId) {
+      state.currentTaskId = taskId;
+      state.models.forEach(m => { runtimeStatus[m.id] = 'idle'; });
+      renderTaskList();
+      renderWorkspace();
+      toggleSidebar(false);
+    }
+
+    function deleteTask(e, taskId) {
+      e.stopPropagation();
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      if (state.currentTaskId === taskId) {
+        if (state.tasks.length > 0) {
+          state.currentTaskId = state.tasks[0].id;
+        } else {
+          createNewTask(false);
+          return;
+        }
+      }
+      saveTasksToStorage();
+      renderTaskList();
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // 3. PUTER AUTH & MONTHLY USAGE WIDGET
+    // =========================================================================
+    async function signInPuter() {
+      if (typeof puter === 'undefined' || !puter.auth) {
+        showToast('Puter SDK not available in this preview.', 'warn');
+        return;
+      }
+      try {
+        await puter.auth.signIn();
+        await refreshPuterUsage(true);
+      } catch (err) {
+        showToast('Sign-in popup was closed or blocked.', 'warn');
+      }
+    }
+
+    async function refreshPuterUsage(showFeedback = false) {
+      const signedOutEl = document.getElementById('quotaSignedOut');
+      const signedInEl = document.getElementById('quotaSignedIn');
+      const remainingEl = document.getElementById('quotaRemainingText');
+      const percentEl = document.getElementById('quotaPercentText');
+      const barEl = document.getElementById('quotaBar');
+      const userEl = document.getElementById('quotaUserText');
+
+      try {
+        if (typeof puter === 'undefined' || !puter.auth || !puter.auth.isSignedIn()) {
+          signedOutEl.classList.remove('hidden');
+          signedInEl.classList.add('hidden');
+          return;
+        }
+
+        const [user, usage] = await Promise.all([
+          puter.auth.getUser().catch(() => null),
+          puter.auth.getMonthlyUsage().catch(() => null)
+        ]);
+
+        state.puterUser = user;
+        signedOutEl.classList.add('hidden');
+        signedInEl.classList.remove('hidden');
+
+        if (user?.username) {
+          userEl.textContent = user.username;
+        }
+
+        const info = usage?.allowanceInfo;
+        if (info && typeof info.monthUsageAllowance === 'number' && info.monthUsageAllowance > 0) {
+          const remaining = Math.max(0, info.remaining ?? 0);
+          const total = info.monthUsageAllowance;
+          const pct = Math.min(100, Math.max(0, Math.round((remaining / total) * 100)));
+
+          remainingEl.textContent = `${formatCompactNumber(remaining)} / ${formatCompactNumber(total)}`;
+          percentEl.textContent = `${pct}%`;
+          barEl.style.width = `${pct}%`;
+
+          barEl.classList.remove('bg-blue-500', 'bg-amber-500', 'bg-rose-500');
+          if (pct <= 15) barEl.classList.add('bg-rose-500');
+          else if (pct <= 35) barEl.classList.add('bg-amber-500');
+          else barEl.clae!</span>
       </div>
       <div class="flex items-center gap-2">
         <button onclick="enableDemoModeFromBanner()" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-semibold hover:bg-amber-400 transition">Enable Demo Mode</button>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -43,12 +44,23 @@
       color-scheme: dark;
     }
 
-    body {
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
       background-color: #0B0D11;
       color: #E5E7EB;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Guarantee hidden always beats Tailwind Play CDN dynamic flex/grid classes */
+    .is-hidden {
+      display: none !important;
     }
 
     .ag-border {
@@ -68,13 +80,6 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(255, 255, 255, 0.22);
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
     }
 
     .md-body p {
@@ -134,11 +139,11 @@
     }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex bg-ag-bg text-zinc-200 selection:bg-blue-500/30">
+<body class="flex bg-ag-bg text-zinc-200 selection:bg-blue-500/30">
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" onclick="toggleSidebar(false)"
-    class="fixed inset-0 z-30 bg-black/60 backdrop-blur-[2px] hidden lg:hidden transition-opacity"></div>
+    class="is-hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-[2px] lg:hidden transition-opacity"></div>
 
   <!-- Collapsible Left Sidebar -->
   <aside id="sidebar"
@@ -177,9 +182,9 @@
 
     <!-- Task History List -->
     <div class="px-3 pb-1 text-[10px] font-medium uppercase tracking-wider text-zinc-500">Tasks</div>
-    <div id="taskList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5"></div>
+    <div id="taskList" class="flex-1 overflow-y-auto px-2 pb-3 space-y-0.5 min-h-0"></div>
 
-    <!-- Bottom Panel: Puter Usage & Reset + Download -->
+    <!-- Bottom Panel: Puter Usage & Download -->
     <div class="p-3 border-t ag-border space-y-2.5 shrink-0 bg-ag-panel">
       <div id="quotaCard" class="p-3 rounded-lg bg-ag-bg border ag-border">
         <div class="flex items-center justify-between mb-2">
@@ -200,7 +205,7 @@
           </button>
         </div>
 
-        <div id="quotaSignedIn" class="hidden space-y-1.5">
+        <div id="quotaSignedIn" class="is-hidden space-y-1.5">
           <div class="flex items-baseline justify-between text-[11px]">
             <span id="quotaRemainingText" class="font-mono font-medium text-zinc-100">—</span>
             <span id="quotaPercentText" class="font-mono text-zinc-400">0%</span>
@@ -229,9 +234,9 @@
   <div class="flex-1 flex flex-col min-w-0 h-full bg-ag-bg">
 
     <!-- Top Minimal Header Bar -->
-    <header class="h-14 px-3 sm:px-4 border-b ag-border bg-ag-bg/95 backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
+    <header class="h-14 px-3 sm:px-4 border-b ag-border bg-ag-bg flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
-        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-surface transition-colors">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-surface transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -255,19 +260,21 @@
       </div>
     </header>
 
-    <!-- Mobile / Tablet Model Selector Row -->
-    <div id="modelPillsMobile" class="md:hidden grid grid-cols-4 gap-1.5 px-3 py-2 border-b ag-border bg-ag-bg shrink-0"></div>
+    <!-- Mobile Model Enable/Disable Strip (clearly labeled so it doesn't look like Tabs) -->
+    <div id="modelPillsMobileWrapper" class="md:hidden px-3 py-2 border-b ag-border bg-ag-panel/50 shrink-0">
+      <div id="modelPillsMobile" class="grid grid-cols-4 gap-1.5"></div>
+    </div>
 
-    <!-- Tab Selector Bar (Only visible in Tabs mode when task has messages) -->
-    <div id="tabBarWrapper" class="hidden px-3 sm:px-4 py-2 border-b ag-border bg-ag-bg shrink-0">
-      <div id="tabBar" class="max-w-3xl mx-auto grid gap-1.5"></div>
+    <!-- Tab Selector Bar (Underline style, only visible in Tabs mode when task has messages) -->
+    <div id="tabBarWrapper" class="is-hidden px-3 sm:px-4 border-b ag-border bg-ag-bg shrink-0">
+      <div id="tabBar" class="max-w-3xl mx-auto flex items-center gap-1"></div>
     </div>
 
     <!-- Main Workspace Area -->
-    <main class="flex-1 overflow-y-auto relative flex flex-col">
+    <main id="mainContainer" class="flex-1 min-h-0 overflow-y-auto relative flex flex-col">
 
       <!-- Empty State -->
-      <section id="emptyState" class="flex-1 flex flex-col items-center justify-center px-4 pb-28">
+      <section id="emptyState" class="flex-1 flex flex-col items-center justify-center px-4 py-8">
         <div class="w-full max-w-2xl text-center">
           <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-2">What are we working on?</h2>
           <p class="text-xs sm:text-sm text-zinc-500">Ask once across GPT, Claude, Gemini, and DeepSeek.</p>
@@ -275,14 +282,13 @@
       </section>
 
       <!-- Active Task Panes -->
-      <section id="workspaceGrid" class="hidden w-full max-w-7xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-      </section>
+      <section id="workspaceGrid" class="is-hidden w-full mx-auto p-3 sm:p-4"></section>
 
     </main>
 
-    <!-- Bottom Floating Prompt Composer -->
-    <div class="shrink-0 px-3 sm:px-4 pb-3 pt-2 bg-gradient-to-t from-ag-bg via-ag-bg to-transparent">
-      <div class="max-w-3xl mx-auto bg-ag-panel border ag-border focus-within:border-white/20 rounded-xl p-2 flex items-end gap-2 shadow-lg shadow-black/40 transition-colors">
+    <!-- Bottom Prompt Composer -->
+    <div class="shrink-0 px-3 sm:px-4 py-3 border-t ag-border bg-ag-bg">
+      <div class="max-w-3xl mx-auto bg-ag-panel border ag-border focus-within:border-white/20 rounded-xl p-2 flex items-end gap-2 shadow-lg shadow-black/30 transition-colors">
         <textarea id="promptInput" rows="1" placeholder="Message selected models..."
           class="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none px-2.5 py-1.5 max-h-36 leading-relaxed"
           oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
@@ -510,8 +516,8 @@
 
       try {
         if (typeof puter === 'undefined' || !puter.auth || !puter.auth.isSignedIn()) {
-          signedOutEl.classList.remove('hidden');
-          signedInEl.classList.add('hidden');
+          signedOutEl.classList.remove('is-hidden');
+          signedInEl.classList.add('is-hidden');
           return;
         }
 
@@ -521,8 +527,8 @@
         ]);
 
         state.puterUser = user;
-        signedOutEl.classList.add('hidden');
-        signedInEl.classList.remove('hidden');
+        signedOutEl.classList.add('is-hidden');
+        signedInEl.classList.remove('is-hidden');
 
         if (user?.username) {
           userEl.textContent = user.username;
@@ -572,10 +578,10 @@
       const backdrop = document.getElementById('sidebarBackdrop');
       if (open) {
         sidebar.classList.remove('-translate-x-full');
-        backdrop.classList.remove('hidden');
+        backdrop.classList.remove('is-hidden');
       } else {
         sidebar.classList.add('-translate-x-full');
-        backdrop.classList.add('hidden');
+        backdrop.classList.add('is-hidden');
       }
     }
 
@@ -583,16 +589,13 @@
       state.layout = mode;
       const gridBtn = document.getElementById('viewBtnGrid');
       const tabsBtn = document.getElementById('viewBtnTabs');
-      const gridSection = document.getElementById('workspaceGrid');
 
       if (mode === 'grid') {
         gridBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100';
         tabsBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300';
-        gridSection.className = 'w-full max-w-7xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4';
       } else {
         tabsBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100';
         gridBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300';
-        gridSection.className = 'w-full max-w-3xl mx-auto p-3 sm:p-4 pb-36 grid grid-cols-1 gap-3 sm:gap-4';
       }
 
       renderWorkspace();
@@ -603,14 +606,15 @@
       const mobileEl = document.getElementById('modelPillsMobile');
 
       const pillHTML = (m, isMobile) => `
-        <button onclick="toggleModel('${m.id}')"
-          class="flex items-center ${isMobile ? 'justify-center px-2 py-1.5 text-[11px]' : 'px-2.5 py-1 text-[11px]'} gap-1.5 rounded-lg border font-medium transition-colors shrink-0 ${
+        <button onclick="toggleModel('${m.id}')" title="${m.enabled ? 'Disable' : 'Enable'} ${m.name}"
+          class="flex items-center ${isMobile ? 'justify-center px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-[11px]'} gap-1.5 rounded-md border font-medium transition-colors shrink-0 ${
             m.enabled
               ? 'bg-ag-surface border-white/15 text-zinc-100'
-              : 'bg-transparent ag-border text-zinc-500 hover:text-zinc-300'
+              : 'bg-transparent ag-border text-zinc-500 hover:text-zinc-300 opacity-60'
           }">
           <span class="w-1.5 h-1.5 rounded-full shrink-0 ${m.enabled ? m.dotColor : 'bg-zinc-600'}"></span>
           <span class="truncate">${m.name}</span>
+          ${isMobile ? `<span class="text-[9px] ${m.enabled ? 'text-zinc-400' : 'text-zinc-600'}">${m.enabled ? '✓' : '+'}</span>` : ''}
         </button>
       `;
 
@@ -648,8 +652,6 @@
       const m = state.models.find(x => x.id === modelId);
       if (!m) return;
       m.model = newModelId;
-      const label = document.getElementById(`model-slug-${modelId}`);
-      if (label) label.textContent = newModelId;
     }
 
     // =========================================================================
@@ -663,6 +665,7 @@
     function renderWorkspace() {
       const task = getCurrentTask();
       const titleEl = document.getElementById('headerTaskTitle');
+      const mainEl = document.getElementById('mainContainer');
       const emptyEl = document.getElementById('emptyState');
       const gridEl = document.getElementById('workspaceGrid');
       const tabWrapper = document.getElementById('tabBarWrapper');
@@ -673,57 +676,73 @@
       }
 
       if (!task || !hasAnyMessages(task)) {
-        emptyEl.classList.remove('hidden');
-        gridEl.classList.add('hidden');
-        tabWrapper.classList.add('hidden');
+        mainEl.className = 'flex-1 min-h-0 overflow-y-auto relative flex flex-col';
+        emptyEl.classList.remove('is-hidden');
+        gridEl.classList.add('is-hidden');
+        tabWrapper.classList.add('is-hidden');
         return;
       }
 
-      emptyEl.classList.add('hidden');
-      gridEl.classList.remove('hidden');
+      emptyEl.classList.add('is-hidden');
+      gridEl.classList.remove('is-hidden');
 
       const enabledModels = state.models.filter(m => m.enabled);
       if (!enabledModels.some(m => m.id === state.activeTab) && enabledModels.length > 0) {
         state.activeTab = enabledModels[0].id;
       }
 
-      if (state.layout === 'tabs') {
-        tabWrapper.classList.remove('hidden');
-        tabBar.style.gridTemplateColumns = `repeat(${enabledModels.length}, minmax(0, 1fr))`;
+      const isTabs = state.layout === 'tabs';
+
+      if (isTabs) {
+        // Fill exact available height with no double scrollbar
+        mainEl.className = 'flex-1 min-h-0 overflow-hidden relative flex flex-col';
+        gridEl.className = 'flex-1 min-h-0 w-full max-w-3xl mx-auto p-3 sm:p-4 flex flex-col';
+
+        tabWrapper.classList.remove('is-hidden');
         tabBar.innerHTML = enabledModels.map(m => {
           const isActive = state.activeTab === m.id;
           const st = runtimeStatus[m.id] || 'idle';
           const busy = st === 'thinking' || st === 'streaming' || st === 'queued';
           return `
             <button onclick="selectTab('${m.id}')"
-              class="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-medium border transition-colors ${
+              class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium border-b-2 transition-colors ${
                 isActive
-                  ? 'bg-ag-surface border-white/15 text-zinc-100'
-                  : 'bg-ag-panel border-transparent text-zinc-400 hover:text-zinc-200'
+                  ? 'border-blue-400 text-zinc-100'
+                  : 'border-transparent text-zinc-500 hover:text-zinc-300'
               }">
-              <span class="w-1.5 h-1.5 rounded-full ${m.dotColor} ${busy ? 'animate-pulse' : ''}"></span>
+              <span id="tab-dot-${m.id}" class="w-1.5 h-1.5 rounded-full ${m.dotColor} ${busy ? 'animate-pulse' : ''}"></span>
               <span class="truncate">${m.name}</span>
             </button>
           `;
         }).join('');
       } else {
-        tabWrapper.classList.add('hidden');
+        tabWrapper.classList.add('is-hidden');
+        mainEl.className = 'flex-1 min-h-0 overflow-y-auto relative flex flex-col';
+
+        const gridCols = enabledModels.length === 1
+          ? 'max-w-3xl grid-cols-1'
+          : 'max-w-7xl grid-cols-1 md:grid-cols-2';
+        gridEl.className = `w-full ${gridCols} mx-auto p-3 sm:p-4 grid gap-3 sm:gap-4`;
       }
 
-      const visibleModels = state.layout === 'tabs'
+      const visibleModels = isTabs
         ? enabledModels.filter(m => m.id === state.activeTab)
         : enabledModels;
+
+      const paneHeightClass = isTabs
+        ? 'flex-1 min-h-0'
+        : 'min-h-[300px] h-[52vh] max-h-[560px]';
 
       gridEl.innerHTML = visibleModels.map(m => {
         const messages = task.threads?.[m.id] || [];
         return `
-          <article id="pane-${m.id}" class="flex flex-col rounded-xl bg-ag-panel border ag-border overflow-hidden min-h-[280px] max-h-[68vh]">
+          <article id="pane-${m.id}" class="flex flex-col rounded-xl bg-ag-panel border ag-border overflow-hidden ${paneHeightClass}">
             <div class="h-11 px-3.5 border-b ag-border bg-ag-surface/60 flex items-center justify-between gap-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-2 h-2 rounded-full shrink-0 ${m.dotColor}"></span>
                 <span class="text-xs font-semibold text-zinc-100 shrink-0">${m.name}</span>
                 <select onchange="changeModelVersion('${m.id}', this.value)"
-                  class="bg-transparent text-[11px] font-mono text-zinc-400 hover:text-zinc-200 focus:outline-none truncate max-w-[140px] sm:max-w-[180px] cursor-pointer">
+                  class="bg-ag-bg/70 border ag-border rounded px-1.5 py-0.5 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 focus:outline-none truncate max-w-[130px] sm:max-w-[175px] cursor-pointer">
                   ${m.candidates.map(slug => `
                     <option value="${slug}" class="bg-ag-panel text-zinc-200" ${slug === m.model ? 'selected' : ''}>${slug}</option>
                   `).join('')}
@@ -739,7 +758,7 @@
                 </button>
               </div>
             </div>
-            <div id="thread-${m.id}" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm">
+            <div id="thread-${m.id}" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-sm">
               ${renderThreadHTML(m.id, messages)}
             </div>
           </article>
@@ -766,7 +785,7 @@
         if (msg.role === 'user') {
           return `
             <div class="flex justify-end">
-              <div class="max-w-[88%] px-3 py-2 rounded-xl rounded-tr-sm bg-ag-surface border ag-border text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap">${escapeHTML(msg.content)}</div>
+              <div class="max-w-[88%] px-3 py-2 rounded-xl rounded-tr-sm bg-ag-surface border ag-border text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap break-words">${escapeHTML(msg.content)}</div>
             </div>
           `;
         }
@@ -798,7 +817,7 @@
           : '';
 
         const answerBlock = msg.content
-          ? `<div class="md-body text-xs sm:text-[13.5px] text-zinc-200">${renderMarkdown(msg.content)}</div>`
+          ? `<div class="md-body text-xs sm:text-[13.5px] text-zinc-200 break-words">${renderMarkdown(msg.content)}</div>`
           : '';
 
         return `
@@ -812,9 +831,17 @@
     }
 
     function updateStatusBadge(modelId) {
+      const st = runtimeStatus[modelId] || 'idle';
+      const busy = st === 'thinking' || st === 'streaming' || st === 'queued';
+
+      // Sync tab pulsing indicator even for background tabs
+      const tabDot = document.getElementById(`tab-dot-${modelId}`);
+      if (tabDot) {
+        tabDot.classList.toggle('animate-pulse', busy);
+      }
+
       const badge = document.getElementById(`status-${modelId}`);
       if (!badge) return;
-      const st = runtimeStatus[modelId] || 'idle';
 
       if (st === 'queued') {
         badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-800 border ag-border text-zinc-400';
@@ -843,8 +870,11 @@
       updateStatusBadge(modelId);
       const threadEl = document.getElementById(`thread-${modelId}`);
       if (threadEl) {
+        const nearBottom = (threadEl.scrollHeight - threadEl.scrollTop - threadEl.clientHeight) < 80;
         threadEl.innerHTML = renderThreadHTML(modelId, task.threads[modelId] || []);
-        threadEl.scrollTop = threadEl.scrollHeight;
+        if (nearBottom) {
+          threadEl.scrollTop = threadEl.scrollHeight;
+        }
       }
     }
 
@@ -889,7 +919,6 @@
       state.isRunning = true;
       document.getElementById('sendBtn').disabled = true;
 
-      // Initialize user + empty assistant turn on all enabled models
       const assistantRefs = {};
       enabledModels.forEach(m => {
         if (!Array.isArray(task.threads[m.id])) task.threads[m.id] = [];
@@ -904,7 +933,6 @@
       saveTasksToStorage();
       renderWorkspace();
 
-      // Limit concurrent Puter requests to 2 so free-tier concurrency limits never reject
       const maxConcurrent = 2;
       let cursor = 0;
 
@@ -1048,7 +1076,6 @@
         return;
       }
 
-      // Auto-sign in if not already signed in when user sends first live prompt
       if (puter.auth && typeof puter.auth.isSignedIn === 'function' && !puter.auth.isSignedIn()) {
         try {
           await puter.auth.signIn();
@@ -1106,7 +1133,6 @@
             replyObj.content = extractFinalText(streamResp);
           }
 
-          // If streaming produced no final text, fall back to a non-streaming call
           if (!replyObj.content || !replyObj.content.trim()) {
             runtimeStatus[modelId] = 'thinking';
             refreshModelThreadDOM(modelId);

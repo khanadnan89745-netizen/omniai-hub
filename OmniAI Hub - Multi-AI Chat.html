@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OmniAI Hub — Multi-AI Chat</title>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OmniAI Hub" />
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Puter.js v2 SDK (No API Keys Required) -->
+  <script src="https://js.puter.com/v2/"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Sleek custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(113, 113, 122, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(161, 161, 170, 0.55);
+    }
+
+    /* Hide scrollbar for horizontal pill bar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Markdown content styling inside AI cards */
+    .md-content p {
+      margin-bottom: 0.65rem;
+      line-height: 1.6;
+    }
+    .md-content p:last-child {
+      margin-bottom: 0;
+    }
+    .md-content h1, .md-content h2, .md-content h3 {
+      font-weight: 600;
+      color: #fafafa;
+      margin-top: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+    .md-content h1 { font-size: 1.15rem; }
+    .md-content h2 { font-size: 1.05rem; }
+    .md-content h3 { font-size: 0.95rem; }
+    .md-content ul, .md-content ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.65rem;
+    }
+    .md-content ul { list-style-type: disc; }
+    .md-content ol { list-style-type: decimal; }
+    .md-content li {
+      margin-bottom: 0.25rem;
+      line-height: 1.55;
+    }
+    .md-content code.inline-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.375rem;
+      color: #e4e4e7;
+    }
+    .md-content pre {
+      background: #121216;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 0.75rem;
+      margin: 0.65rem 0;
+      overflow: hidden;
+    }
+    .md-content pre code {
+      display: block;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #e4e4e7;
+    }
+    .md-content strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Subtle pulse for streaming cursor */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .stream-cursor {
+      display: inline-block;
+      width: 6px;
+      height: 14px;
+      background: currentColor;
+      vertical-align: middle;
+      margin-left: 2px;
+      border-radius: 2px;
+      animation: blink 0.9s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden bg-zinc-950 text-zinc-100 selection:bg-indigo-500/30">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-zinc-950/85 border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <!-- Left: Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight truncate">OmniAI Hub</h1>
+          <p class="text-[10px] text-zinc-400 leading-none hidden sm:block">Zero-API Multi-Model Workspace</p>
+        </div>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Demo Mode Toggle -->
+        <button id="demoToggleBtn" onclick="toggleDemoMode()" title="Simulate parallel streaming without Puter sign-in"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition-all bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700">
+          <span id="demoDot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
+          <span>Demo</span>
+        </button>
+
+        <!-- Layout Toggle (Grid vs Tabs) -->
+        <button id="layoutToggleBtn" onclick="toggleLayout()" title="Switch between Grid/Stacked and Tabbed view"
+          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
+          <svg id="layoutIconGrid" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <svg id="layoutIconTabs" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 4v6M15 4v6" />
+          </svg>
+        </button>
+
+        <!-- Settings Modal Trigger -->
+        <button onclick="openSettingsModal()" title="Configure Models"
+          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+
+        <!-- Export / Download HTML -->
+        <button onclick="openExportModal()" title="Export & Deploy HTML"
+          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+        </button>
+
+        <!-- New Chat -->
+        <button onclick="resetChat()" title="New Chat"
+          class="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <!-- Puter Auth Button -->
+        <button id="authBtn" onclick="handlePuterAuth()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/20 transition-all">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="authBtnText" class="max-w-[80px] truncate">Sign In</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sandbox / Demo Mode Banner (Shown automatically if Puter popup is blocked) -->
+  <div id="sandboxBanner" class="hidden bg-amber-500/10 border-b border-amber-500/25 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span>Preview sandbox blocked Puter's sign-in popup. Enable <strong>Demo Mode</strong> to test parallel streaming here, or download the HTML to host live!</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="enableDemoModeFromBanner()" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-semibold hover:bg-amber-400 transition">Enable Demo Mode</button>
+        <button onclick="document.getElementById('sandboxBanner').classList.add('hidden')" class="p-1 text-amber-300 hover:text-white">&times;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Bar (Visible only when Layout === 'tabs') -->
+  <div id="tabBarContainer" class="hidden sticky top-14 z-20 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 px-3 py-2">
+    <div id="tabBar" class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 py-4 pb-44 flex flex-col">
+    <!-- Empty State & Quick Prompts -->
+    <section id="emptyState" class="my-auto py-8 flex flex-col items-center text-center max-w-2xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>4 Frontier Models • 1 Prompt • $0 API Keys</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">Ask once. Compare every AI.</h2>
+      <p class="text-sm text-zinc-400 mb-6 max-w-md">
+        Send your question simultaneously to GPT-5.5, Claude 5.5, Gemini 3.8, and DeepSeek V4. Sign in with Puter for live replies or toggle <strong>Demo</strong> to test right now.
+      </p>
+
+      <!-- Quick Prompt Starter Chips -->
+      <div class="w-full">
+        <p class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-2.5">Try a quick prompt</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="useQuickPrompt('Compare React vs Flutter for building a cross-platform startup app in 2026. Keep it concise with pros & cons.')"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm text-zinc-200 transition-all text-left">
+            ⚡ Compare React vs Flutter
+          </button>
+          <button onclick="useQuickPrompt('Write a clean Python script using requests and BeautifulSoup to scrape headlines from a news site with error handling.')"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm text-zinc-200 transition-all text-left">
+            🐍 Write a Python scraper
+          </button>
+          <button onclick="useQuickPrompt('Explain quantum entanglement simply using an everyday analogy in under 120 words.')"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm text-zinc-200 transition-all text-left">
+            🌌 Explain quantum entanglement simply
+          </button>
+          <button onclick="useQuickPrompt('Give me 3 high-impact productivity habits backed by psychology.')"
+            class="px-3.5 py-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-xs sm:text-sm text-zinc-200 transition-all text-left">
+            🧠 3 science-backed habits
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Response Cards Grid / Container -->
+    <section id="cardsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 w-full">
+      <!-- Populated dynamically by JS -->
+    </section>
+  </main>
+
+  <!-- Sticky Bottom Composer -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-zinc-950 via-zinc-950/95 to-transparent pt-4 pb-3 px-3 sm:px-4">
+    <div class="max-w-4xl mx-auto">
+      <!-- Model Selector Pills -->
+      <div id="modelPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Input Box -->
+      <div class="relative flex items-end gap-2 bg-zinc-900/95 backdrop-blur-xl border border-zinc-800 focus-within:border-indigo-500/60 rounded-2xl p-2 shadow-2xl shadow-black/60 transition-colors">
+        <textarea id="promptInput" rows="1" placeholder="Ask GPT, Claude, Gemini & DeepSeek at once..."
+          class="flex-1 bg-transparent text-sm sm:text-base text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none px-2.5 py-2 max-h-36 leading-relaxed"
+          oninput="autoResize(this)" onkeydown="handleKeyDown(event)"></textarea>
+
+        <button id="sendBtn" onclick="sendPrompt()"
+          class="shrink-0 w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-lg shadow-indigo-500/25 transition-all active:scale-95">
+          <svg class="w-4 h-4 translate-x-[1px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Settings Modal (Model Switcher) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-bold text-white">Model Configuration</h3>
+          <p class="text-xs text-zinc-400">Choose which Puter.js model each card uses</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">&times;</button>
+      </div>
+      <div id="settingsList" class="space-y-3.5">
+        <!-- Populated by JS -->
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export / Deploy Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">Deploy OmniAI Hub ($0)</h3>
+        <button onclick="closeExportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">&times;</button>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed mb-4">
+        Download this standalone <code class="px-1.5 py-0.5 bg-zinc-800 rounded text-indigo-300">index.html</code> file and drop it onto <strong>Cloudflare Pages</strong>, <strong>GitHub Pages</strong>, or <strong>Netlify Drop</strong>. Once hosted on HTTPS, Puter.js sign-in works seamlessly on mobile & desktop, and you can install it to your phone's Home Screen!
+      </p>
+      <div class="flex flex-col gap-2">
+        <button onclick="downloadStandaloneHTML()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download index.html
+        </button>
+        <button onclick="closeExportModal()" class="w-full py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-300 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. APP STATE & PROVIDER CONFIGURATION
+    // =========================================================================
+    const state = {
+      layout: window.innerWidth < 768 ? 'grid' : 'grid', // 'grid' (stacked on mobile, 2x2 desktop) | 'tabs'
+      activeTab: 'gpt',
+      demoMode: false,
+      user: null,
+      hasStarted: false,
+      providers: [
+        {
+          id: 'gpt',
+          name: 'GPT-5.5',
+          shortName: 'GPT',
+          model: 'openai/gpt-5.5',
+          enabled: true,
+          accentBorder: 'border-emerald-500/30',
+          accentBg: 'bg-emerald-500/15',
+          accentText: 'text-emerald-400',
+          accentRing: 'ring-emerald-500/40',
+          icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>`,
+          availableModels: [
+            { id: 'openai/gpt-5.5', label: 'GPT-5.5 (Default)' },
+            { id: 'openai/gpt-5.4-nano', label: 'GPT-5.4 Nano (Fast)' },
+            { id: 'x-ai/grok-4.7', label: 'Grok 4.7 (xAI)' }
+          ],
+          history: [], // [{ role: 'user'|'assistant', content: string, latency?: string, error?: string }]
+          status: 'idle', // 'idle' | 'thinking' | 'streaming' | 'done' | 'error'
+          latency: null,
+          errorMsg: null
+        },
+        {
+          id: 'claude',
+          name: 'Claude 5.5',
+          shortName: 'Claude',
+          model: 'anthropic/claude-sonnet-5-5',
+          enabled: true,
+          accentBorder: 'border-amber-500/30',
+          accentBg: 'bg-amber-500/15',
+          accentText: 'text-amber-400',
+          accentRing: 'ring-amber-500/40',
+          icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 18H4L12 3z"/></svg>`,
+          availableModels: [
+            { id: 'anthropic/claude-sonnet-5-5', label: 'Claude Sonnet 5.5 (Default)' },
+            { id: 'anthropic/claude-opus-5-5', label: 'Claude Opus 5.5 (Deep)' }
+          ],
+          history: [],
+          status: 'idle',
+          latency: null,
+          errorMsg: null
+        },
+        {
+          id: 'gemini',
+          name: 'Gemini 3.8',
+          shortName: 'Gemini',
+          model: 'google/gemini-3.8-flash',
+          enabled: true,
+          accentBorder: 'border-indigo-500/30',
+          accentBg: 'bg-indigo-500/15',
+          accentText: 'text-indigo-400',
+          accentRing: 'ring-indigo-500/40',
+          icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>`,
+          availableModels: [
+            { id: 'google/gemini-3.8-flash', label: 'Gemini 3.8 Flash (Default)' },
+            { id: 'google/gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro Preview' }
+          ],
+          history: [],
+          status: 'idle',
+          latency: null,
+          errorMsg: null
+        },
+        {
+          id: 'deepseek',
+          name: 'DeepSeek V4',
+          shortName: 'DeepSeek',
+          model: 'deepseek/deepseek-v4-pro',
+          enabled: true,
+          accentBorder: 'border-cyan-500/30',
+          accentBg: 'bg-cyan-500/15',
+          accentText: 'text-cyan-400',
+          accentRing: 'ring-cyan-500/40',
+          icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+          availableModels: [
+            { id: 'deepseek/deepseek-v4-pro', label: 'DeepSeek V4 Pro (Default)' },
+            { id: 'x-ai/grok-4.7', label: 'Grok 4.7 (xAI)' }
+          ],
+          history: [],
+          status: 'idle',
+          latency: null,
+          errorMsg: null
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. INITIALIZATION & PUTER AUTH
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderModelPills();
+      renderCards();
+      renderTabBar();
+      checkPuterAuthStatus();
+    });
+
+    async function checkPuterAuthStatus() {
+      try {
+        if (typeof puter !== 'undefined' && puter.auth && puter.auth.isSignedIn()) {
+          const user = await puter.auth.getUser();
+          state.user = user;
+          updateAuthUI();
+        }
+      } catch (err) {
+        // Silently ignore in sandboxed iframes
+      }
+    }
+
+    async function handlePuterAuth() {
+      if (state.demoMode) {
+        showToast('Currently in Demo Mode. Turn off Demo to sign in with Puter.', 'info');
+        return;
+      }
+      if (typeof puter === 'undefined' || !puter.auth) {
+        showSandboxFallback();
+        return;
+      }
+      try {
+        if (puter.auth.isSignedIn()) {
+          const user = await puter.auth.getUser();
+          state.user = user;
+          updateAuthUI();
+          showToast(`Signed in as ${user.username}`, 'success');
+        } else {
+          await puter.auth.signIn();
+          const user = await puter.auth.getUser();
+          state.user = user;
+          updateAuthUI();
+          showToast(`Welcome, ${user.username}!`, 'success');
+        }
+      } catch (err) {
+        console.warn('Puter auth error:', err);
+        showSandboxFallback();
+      }
+    }
+
+    function updateAuthUI() {
+      const btnText = document.getElementById('authBtnText');
+      const btn = document.getElementById('authBtn');
+      if (state.user && state.user.username) {
+        btnText.textContent = state.user.username;
+        btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+        btn.classList.add('bg-emerald-600/90', 'hover:bg-emerald-500');
+      } else {
+        btnText.textContent = 'Sign In';
+        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+        btn.classList.remove('bg-emerald-600/90', 'hover:bg-emerald-500');
+      }
+    }
+
+    function showSandboxFallback() {
+      document.getElementById('sandboxBanner').classList.remove('hidden');
+      showToast('Sign-in popup blocked in preview. Try Demo Mode!', 'warn');
+    }
+
+    // =========================================================================
+    // 3. DEMO MODE & LAYOUT CONTROLS
+    // =========================================================================
+    function toggleDemoMode() {
+      state.demoMode = !state.demoMode;
+      updateDemoUI();
+      showToast(state.demoMode ? 'Demo Mode ON — simulated parallel streaming active' : 'Demo Mode OFF — using live Puter.js', 'info');
+    }
+
+    function enableDemoModeFromBanner() {
+      state.demoMode = true;
+      updateDemoUI();
+      document.getElementById('sandboxBanner').classList.add('hidden');
+      showToast('Demo Mode enabled! Send any prompt to test.', 'success');
+    }
+
+    function updateDemoUI() {
+      const btn = document.getElementById('demoToggleBtn');
+      const dot = document.getElementById('demoDot');
+      if (state.demoMode) {
+        btn.classList.remove('bg-zinc-900', 'border-zinc-800', 'text-zinc-400');
+        btn.classList.add('bg-amber-500/15', 'border-amber-500/40', 'text-amber-300');
+        dot.classList.remove('bg-zinc-600');
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      } else {
+        btn.classList.add('bg-zinc-900', 'border-zinc-800', 'text-zinc-400');
+        btn.classList.remove('bg-amber-500/15', 'border-amber-500/40', 'text-amber-300');
+        dot.classList.add('bg-zinc-600');
+        dot.classList.remove('bg-amber-400', 'animate-pulse');
+      }
+    }
+
+    function toggleLayout() {
+      state.layout = state.layout === 'grid' ? 'tabs' : 'grid';
+      const iconGrid = document.getElementById('layoutIconGrid');
+      const iconTabs = document.getElementById('layoutIconTabs');
+      const tabBar = document.getElementById('tabBarContainer');
+      const container = document.getElementById('cardsContainer');
+
+      if (state.layout === 'tabs') {
+        iconGrid.classList.remove('hidden');
+        iconTabs.classList.add('hidden');
+        if (state.hasStarted) tabBar.classList.remove('hidden');
+        container.classList.remove('md:grid-cols-2');
+        container.classList.add('max-w-3xl', 'mx-auto');
+      } else {
+        iconGrid.classList.add('hidden');
+        iconTabs.classList.remove('hidden');
+        tabBar.classList.add('hidden');
+        container.classList.add('md:grid-cols-2');
+        container.classList.remove('max-w-3xl', 'mx-auto');
+      }
+      renderTabBar();
+      updateCardVisibility();
+    }
+
+    function selectTab(providerId) {
+      state.activeTab = providerId;
+      renderTabBar();
+      updateCardVisibility();
+    }
+
+    function updateCardVisibility() {
+      state.providers.forEach(p => {
+        const card = document.getElementById(`card-${p.id}`);
+        if (!card) return;
+        if (!p.enabled) {
+          card.classList.add('hidden');
+        } else if (state.layout === 'tabs') {
+          if (p.id === state.activeTab) card.classList.remove('hidden');
+          else card.classList.add('hidden');
+        } else {
+          card.classList.remove('hidden');
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. RENDERING UI COMPONENTS
+    // =========================================================================
+    function renderModelPills() {
+      const container = document.getElementById('modelPills');
+      container.innerHTML = state.providers.map(p => `
+        <button onclick="toggleProvider('${p.id}')"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all shrink-0 ${
+            p.enabled
+              ? `${p.accentBg} ${p.accentBorder} ${p.accentText}`
+              : 'bg-zinc-900/70 border-zinc-800 text-zinc-500 hover:text-zinc-300'
+          }">
+          <span class="w-3.5 h-3.5 flex items-center justify-center">${p.icon}</span>
+          <span>${p.name}</span>
+          <span class="w-1.5 h-1.5 rounded-full ${p.enabled ? 'bg-current' : 'bg-zinc-700'}"></span>
+        </button>
+      `).join('');
+    }
+
+    function toggleProvider(id) {
+      const p = state.providers.find(x => x.id === id);
+      if (!p) return;
+      const enabledCount = state.providers.filter(x => x.enabled).length;
+      if (p.enabled && enabledCount === 1) {
+        showToast('Keep at least one AI model enabled.', 'warn');
+        return;
+      }
+      p.enabled = !p.enabled;
+      if (!p.enabled && state.activeTab === id) {
+        const firstEnabled = state.providers.find(x => x.enabled);
+        if (firstEnabled) state.activeTab = firstEnabled.id;
+      }
+      renderModelPills();
+      renderTabBar();
+      updateCardVisibility();
+    }
+
+    function renderTabBar() {
+      const tabBar = document.getElementById('tabBar');
+      const enabled = state.providers.filter(p => p.enabled);
+      tabBar.style.gridTemplateColumns = `repeat(${enabled.length}, minmax(0, 1fr))`;
+      tabBar.innerHTML = enabled.map(p => {
+        const isActive = state.activeTab === p.id;
+        return `
+          <button onclick="selectTab('${p.id}')"
+            class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition-all border ${
+              isActive
+                ? `${p.accentBg} ${p.accentBorder} ${p.accentText} shadow-sm`
+                : 'bg-zinc-900/60 border-transparent text-zinc-400 hover:text-zinc-200'
+            }">
+            <span class="truncate">${p.shortName}</span>
+            ${p.status === 'streaming' || p.status === 'thinking' ? '<span class="w-1.5 h-1.5 rounded-full bg-current animate-ping"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = state.providers.map(p => `
+        <article id="card-${p.id}" class="flex flex-col rounded-2xl bg-zinc-900/75 backdrop-blur-md border ${p.accentBorder} overflow-hidden shadow-xl shadow-black/30 min-h-[260px] max-h-[65vh] transition-all">
+          <!-- Card Header -->
+          <div class="flex items-center justify-between px-3.5 py-2.5 bg-zinc-900/90 border-b border-zinc-800/80 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-lg ${p.accentBg} ${p.accentText} flex items-center justify-center shrink-0">
+                ${p.icon}
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold text-white truncate">${p.name}</div>
+                <div id="model-label-${p.id}" class="text-[10px] text-zinc-500 font-mono truncate">${p.model}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="status-${p.id}" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400">Idle</span>
+              <button onclick="copyLatestResponse('${p.id}')" title="Copy latest reply"
+                class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Messages Body -->
+          <div id="body-${p.id}" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm text-zinc-200">
+            <div class="text-xs text-zinc-500 italic">Waiting for your prompt...</div>
+          </div>
+        </article>
+      `).join('');
+      updateCardVisibility();
+    }
+
+    function updateProviderStatus(p) {
+      const badge = document.getElementById(`status-${p.id}`);
+      if (!badge) return;
+      if (p.status === 'idle') {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800 text-zinc-400';
+        badge.textContent = 'Idle';
+      } else if (p.status === 'thinking') {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300 animate-pulse';
+        badge.textContent = 'Thinking...';
+      } else if (p.status === 'streaming') {
+        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-medium ${p.accentBg} ${p.accentText}`;
+        badge.textContent = 'Streaming...';
+      } else if (p.status === 'done') {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300';
+        badge.textContent = p.latency ? `Done • ${p.latency}s` : 'Done';
+      } else if (p.status === 'error') {
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/15 text-rose-300';
+        badge.textContent = 'Error';
+      }
+      if (state.layout === 'tabs') renderTabBar();
+    }
+
+    function renderProviderThread(p) {
+      const body = document.getElementById(`body-${p.id}`);
+      if (!body) return;
+      if (p.history.length === 0) {
+        body.innerHTML = `<div class="text-xs text-zinc-500 italic">Waiting for your prompt...</div>`;
+        return;
+      }
+
+      body.innerHTML = p.history.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[88%] px-3 py-2 rounded-2xl rounded-tr-sm bg-zinc-800/90 border border-zinc-700/60 text-xs sm:text-sm text-zinc-100 whitespace-pre-wrap">${escapeHTML(msg.content)}</div>
+            </div>
+          `;
+        } else {
+          const isStreamingThis = (idx === p.history.length - 1) && (p.status === 'streaming' || p.status === 'thinking');
+          if (msg.error) {
+            return `
+              <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 space-y-2">
+                <div class="font-semibold text-rose-300">Request failed</div>
+                <div class="opacity-90">${escapeHTML(msg.error)}</div>
+                <button onclick="retryProvider('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 font-medium transition">Retry</button>
+              </div>
+            `;
+          }
+          return `
+            <div class="md-content text-xs sm:text-[13.5px] text-zinc-200">
+              ${msg.content ? renderMarkdown(msg.content) : '<span class="text-zinc-500 italic">Thinking...</span>'}
+              ${isStreamingThis ? '<span class="stream-cursor text-zinc-400"></span>' : ''}
+            </div>
+          `;
+        }
+      }).join('');
+
+      body.scrollTop = body.scrollHeight;
+    }
+
+    // =========================================================================
+    // 5. SENDING PROMPTS IN PARALLEL (PUTER.JS + DEMO FALLBACK)
+    // =========================================================================
+    function useQuickPrompt(text) {
+      const input = document.getElementById('promptInput');
+      input.value = text;
+      autoResize(input);
+      sendPrompt();
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendPrompt();
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+    }
+
+    async function sendPrompt() {
+      const input = document.getElementById('promptInput');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+
+      const enabledProviders = state.providers.filter(p => p.enabled);
+      if (enabledProviders.length === 0) {
+        showToast('Enable at least one AI model first.', 'warn');
+        return;
+      }
+
+      // Transition from empty state to workspace
+      if (!state.hasStarted) {
+        state.hasStarted = true;
+        document.getElementById('emptyState').classList.add('hidden');
+        document.getElementById('cardsContainer').classList.remove('hidden');
+        if (state.layout === 'tabs') {
+          document.getElementById('tabBarContainer').classList.remove('hidden');
+        }
+      }
+
+      input.value = '';
+      input.style.height = 'auto';
+
+      // Fire all selected models in parallel using Promise.allSettled
+      await Promise.allSettled(
+        enabledProviders.map(p => runProviderTurn(p, prompt))
+      );
+    }
+
+    async function retryProvider(id) {
+      const p = state.providers.find(x => x.id === id);
+      if (!p || p.history.length < 2) return;
+      // Remove failed assistant message and re-run last user prompt
+      const lastMsg = p.history[p.history.length - 1];
+      if (lastMsg.role === 'assistant') p.history.pop();
+      const lastUser = p.history[p.history.length - 1];
+      if (!lastUser || lastUser.role !== 'user') return;
+      p.history.pop();
+      await runProviderTurn(p, lastUser.content);
+    }
+
+    async function runProviderTurn(p, prompt) {
+      // Append user message and placeholder assistant message
+      p.history.push({ role: 'user', content: prompt });
+      const assistantMsg = { role: 'assistant', content: '', error: null };
+      p.history.push(assistantMsg);
+
+      p.status = 'thinking';
+      p.latency = null;
+      p.errorMsg = null;
+      updateProviderStatus(p);
+      renderProviderThread(p);
+
+      const startTime = performance.now();
+
+      // DEMO MODE: Realistic parallel streaming simulation
+      if (state.demoMode) {
+        await simulateDemoStream(p, prompt, assistantMsg, startTime);
+        return;
+      }
+
+      // LIVE PUTER.JS MODE
+      try {
+        if (typeof puter === 'undefined' || !puter.ai) {
+          throw new Error('Puter.js SDK not loaded. Enable Demo Mode to preview.');
+        }
+
+        // Build clean message history for context
+        const messages = p.history
+          .slice(0, -1) // exclude current empty assistant placeholder
+          .filter(m => !m.error && m.content)
+          .map(m => ({ role: m.role, content: m.content }));
+
+        const response = await puter.ai.chat(messages, {
+          model: p.model,
+          stream: true
+        });
+
+        p.status = 'streaming';
+        updateProviderStatus(p);
+
+        // Handle async iterable stream OR non-streaming fallback object
+        if (response && typeof response[Symbol.asyncIterator] === 'function') {
+          for await (const part of response) {
+            const chunk = part?.text || part?.message?.content || '';
+            if (typeof chunk === 'string' && chunk.length > 0) {
+              assistantMsg.content += chunk;
+              renderProviderThread(p);
+            }
+          }
+        } else {
+          // Non-streaming fallback
+          const rawContent = response?.message?.content ?? response?.text ?? '';
+          if (Array.isArray(rawContent)) {
+            assistantMsg.content = rawContent
+              .filter(item => item?.type === 'text' && item?.text)
+              .map(item => item.text)
+              .join('');
+          } else if (typeof rawContent === 'string') {
+            assistantMsg.content = rawContent;
+          } else {
+            assistantMsg.content = String(response || '');
+          }
+          renderProviderThread(p);
+        }
+
+        p.latency = ((performance.now() - startTime) / 1000).toFixed(1);
+        p.status = 'done';
+        updateProviderStatus(p);
+        renderProviderThread(p);
+
+      } catch (err) {
+        console.error(`[${p.name}] Error:`, err);
+        const msg = err?.message || err?.error?.message || 'Unable to reach Puter.js (sign-in popup may be blocked in preview).';
+        assistantMsg.error = msg;
+        p.status = 'error';
+        updateProviderStatus(p);
+        renderProviderThread(p);
+
+        // Offer Demo Mode banner if auth/popup failed
+        if (msg.toLowerCase().includes('auth') || msg.toLowerCase().includes('popup') || msg.toLowerCase().includes('sign') || msg.toLowerCase().includes('cancel')) {
+          document.getElementById('sandboxBanner').classList.remove('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. DEMO MODE STREAMING SIMULATOR
+    // =========================================================================
+    async function simulateDemoStream(p, prompt, assistantMsg, startTime) {
+      const lower = prompt.toLowerCase();
+      let fullText = '';
+
+      if (lower.includes('react') && lower.includes('flutter')) {
+        const map = {
+          gpt: `### React Native vs. Flutter (2026)\n\n**React Native**\n- **Pros:** Huge JS/TS ecosystem, instant web code sharing, New Architecture (Fabric) makes UI silky smooth.\n- **Cons:** Relies on native bridge/modules for niche hardware.\n\n**Flutter**\n- **Pros:** Pixel-perfect Impeller rendering, single codebase for mobile/web/desktop, fast hot reload.\n- **Cons:** Dart has a smaller hiring pool than TypeScript.\n\n**Verdict:** Pick **React Native** if your team knows JS/React; pick **Flutter** for custom, brand-heavy UI.`,
+          claude: `Here is a crisp comparison for a startup shipping fast:\n\n- **Choose React Native** when you already have a React web app and want to share business logic, state, and TypeScript engineers.\n- **Choose Flutter** when visual consistency across iOS and Android matters most and you want batteries-included widgets without hunting for third-party UI libraries.\n\nBoth are production-proven—the real bottleneck is usually your team's existing language fluency.`,
+          gemini: `**Quick Breakdown:**\n\n1. **Performance:** Flutter's Impeller engine compiles directly to native ARM code with zero JS bridge overhead. React Native's bridgeless architecture is now very close.\n2. **Developer Velocity:** React Native wins for web developers; Flutter wins for solo builders who love an all-in-one SDK.\n\n*Tip:* If you plan to ship a PWA alongside mobile, React + Capacitor or React Native Web saves months.`,
+          deepseek: `\`\`\`text\nMetric          | React Native | Flutter\n----------------|--------------|---------\nLanguage        | TypeScript   | Dart\nUI Engine       | Native Views | Impeller\nHiring Pool     | Very Large   | Medium\n\`\`\`\n\n**Bottom Line:** Startups with web DNA default to **React Native**. Design-first mobile products thrive with **Flutter**.`
+        };
+        fullText = map[p.id];
+      } else if (lower.includes('python') && lower.includes('scraper')) {
+        const map = {
+          gpt: `Here is a clean, resilient Python headline scraper:\n\n\`\`\`python\nimport requests\nfrom bs4 import BeautifulSoup\n\ndef fetch_headlines(url: str):\n    try:\n        resp = requests.get(url, timeout=10, headers={"User-Agent": "Mozilla/5.0"})\n        resp.raise_for_status()\n        soup = BeautifulSoup(resp.text, "html.parser")\n        return [h.get_text(strip=True) for h in soup.select("h1, h2") if h.get_text(strip=True)]\n    except requests.RequestException as e:\n        print(f"Network error: {e}")\n        return []\n\`\`\`\nAlways check \`robots.txt\` before scraping.`,
+          claude: `Below is a minimal scraper with proper timeouts and HTTP error handling:\n\n\`\`\`python\nimport requests\nfrom bs4 import BeautifulSoup\n\ndef scrape_titles(url):\n    headers = {"User-Agent": "OmniBot/1.0"}\n    try:\n        r = requests.get(url, headers=headers, timeout=8)\n        r.raise_for_status()\n        soup = BeautifulSoup(r.text, "html.parser")\n        return [tag.text.strip() for tag in soup.find_all(["h1", "h2"])]\n    except Exception as err:\n        print("Scrape failed:", err)\n        return []\n\`\`\``,
+          gemini: `Here's a concise scraper using \`requests\` + \`BeautifulSoup\`:\n\n\`\`\`python\nimport requests\nfrom bs4 import BeautifulSoup\n\nurl = "https://news.ycombinator.com"\ntry:\n    res = requests.get(url, timeout=10)\n    res.raise_for_status()\n    soup = BeautifulSoup(res.text, "html.parser")\n    for item in soup.select(".titleline > a")[:10]:\n        print("-", item.text)\nexcept requests.RequestException as e:\n    print("Error:", e)\n\`\`\``,
+          deepseek: `\`\`\`python\nimport requests\nfrom bs4 import BeautifulSoup\n\ndef get_headlines(url: str) -> list[str]:\n    with requests.Session() as s:\n        s.headers.update({"User-Agent": "Mozilla/5.0"})\n        r = s.get(url, timeout=10)\n        r.raise_for_status()\n        soup = BeautifulSoup(r.text, "html.parser")\n        return [el.get_text(strip=True) for el in soup.find_all("h2")]\n\`\`\`\nUsing \`requests.Session()\` reuses TCP connections for faster repeat requests.`
+        };
+        fullText = map[p.id];
+      } else {
+        const map = {
+          gpt: `**[Demo • ${p.name}]** Great question about *"${prompt.slice(0, 60)}${prompt.length > 60 ? '...' : ''}"*.\n\nHere is a structured overview:\n- **Core Idea:** Breaking the problem into clear, actionable steps yields the best results.\n- **Key Takeaway:** Focus on simplicity first, then iterate based on real feedback.\n\n*Turn off Demo Mode and host on HTTPS to stream live replies from \`${p.model}\` via Puter.js!*`,
+          claude: `**[Demo • ${p.name}]** Looking at your prompt—*"${prompt.slice(0, 55)}${prompt.length > 55 ? '...' : ''}"*—the clearest way to think about it is through trade-offs:\n\n1. Start with the simplest working baseline.\n2. Measure what actually matters to your end user.\n3. Refine only where friction appears.\n\n*(Simulated stream for preview testing.)*`,
+          gemini: `**[Demo • ${p.name}]** Here's a fast, direct answer:\n\n- **Summary:** Your prompt touches on an important topic that benefits from comparing multiple perspectives side-by-side.\n- **Next Step:** Try asking a follow-up question—each card keeps its own conversation history!\n\n*(Streaming in Demo Mode.)*`,
+          deepseek: `**[Demo • ${p.name}]** Reasoning through your request:\n\n\`\`\`text\nStatus: Parallel Stream Active\nModel:  ${p.model}\nMode:   Demo Simulation\n\`\`\`\n\nEverything is wired for parallel \`Promise.allSettled\` execution. Switch to live Puter.js anytime!`
+        };
+        fullText = map[p.id];
+      }
+
+      // Slight staggered initial delay so cards feel naturally independent
+      const initialDelay = 250 + Math.random() * 450;
+      await new Promise(r => setTimeout(r, initialDelay));
+
+      p.status = 'streaming';
+      updateProviderStatus(p);
+
+      const tokens = fullText.split(/(\s+)/);
+      for (const token of tokens) {
+        assistantMsg.content += token;
+        renderProviderThread(p);
+        await new Promise(r => setTimeout(r, 14 + Math.random() * 24));
+      }
+
+      p.latency = ((performance.now() - startTime) / 1000).toFixed(1);
+      p.status = 'done';
+      updateProviderStatus(p);
+      renderProviderThread(p);
+    }
+
+    // =========================================================================
+    // 7. MARKDOWN RENDERER & UTILITIES
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(text) {
+      if (!text) return '';
+      // Extract fenced code blocks first
+      const codeBlocks = [];
+      let processed = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeCode = escapeHTML(code.trimEnd());
+        const encoded = encodeURIComponent(code.trimEnd());
+        codeBlocks.push(`
+          <pre><div class="flex items-center justify-between px-3 py-1.5 bg-zinc-900/90 border-b border-zinc-800 text-[10px] text-zinc-400">
+            <span class="font-mono uppercase">${escapeHTML(lang || 'code')}</span>
+            <button onclick="copyText(decodeURIComponent('${encoded}'))" class="hover:text-white transition">Copy</button>
+          </div><code>${safeCode}</code></pre>
+        `);
+        return `__CODEBLOCK_${idx}__`;
+      });
+
+      processed = escapeHTML(processed);
+
+      // Headings
+      processed = processed.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+      processed = processed.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+      processed = processed.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+      // Bold & Italic
+      processed = processed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      processed = processed.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+      // Inline code
+      processed = processed.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+
+      // Bullet lists
+      processed = processed.replace(/(?:^|\n)((?:- .+(?:\n|$))+)/g, (_, listBlock) => {
+        const items = listBlock.trim().split('\n').map(line => `<li>${line.replace(/^- /, '')}</li>`).join('');
+        return `\n<ul>${items}</ul>\n`;
+      });
+
+      // Numbered lists
+      processed = processed.replace(/(?:^|\n)((?:\d+\. .+(?:\n|$))+)/g, (_, listBlock) => {
+        const items = listBlock.trim().split('\n').map(line => `<li>${line.replace(/^\d+\. /, '')}</li>`).join('');
+        return `\n<ol>${items}</ol>\n`;
+      });
+
+      // Paragraphs
+      processed = processed
+        .split(/\n{2,}/)
+        .map(block => {
+          const trimmed = block.trim();
+          if (!trimmed) return '';
+          if (/^<(h[1-3]|ul|ol|pre)|^__CODEBLOCK_/.test(trimmed)) return trimmed;
+          return `<p>${trimmed.replace(/\n/g, '<br/>')}</p>`;
+        })
+        .join('');
+
+      // Restore code blocks
+      codeBlocks.forEach((html, idx) => {
+        processed = processed.replace(`__CODEBLOCK_${idx}__`, html);
+      });
+
+      return processed;
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Copy failed.', 'warn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyLatestResponse(id) {
+      const p = state.providers.find(x => x.id === id);
+      if (!p) return;
+      const lastAssistant = [...p.history].reverse().find(m => m.role === 'assistant' && m.content);
+      if (!lastAssistant) {
+        showToast('No response to copy yet.', 'info');
+        return;
+      }
+      copyText(lastAssistant.content);
+    }
+
+    function resetChat() {
+      state.providers.forEach(p => {
+        p.history = [];
+        p.status = 'idle';
+        p.latency = null;
+        p.errorMsg = null;
+        updateProviderStatus(p);
+        renderProviderThread(p);
+      });
+      state.hasStarted = false;
+      document.getElementById('emptyState').classList.remove('hidden');
+      document.getElementById('cardsContainer').classList.add('hidden');
+      document.getElementById('tabBarContainer').classList.add('hidden');
+      showToast('Started a fresh chat.', 'info');
+    }
+
+    // =========================================================================
+    // 8. SETTINGS & EXPORT MODALS
+    // =========================================================================
+    function openSettingsModal() {
+      const list = document.getElementById('settingsList');
+      list.innerHTML = state.providers.map(p => `
+        <div class="space-y-1">
+          <label class="text-xs font-semibold ${p.accentText} flex items-center gap-1.5">
+            ${p.icon} <span>${p.name} Model</span>
+          </label>
+          <select onchange="changeProviderModel('${p.id}', this.value)"
+            class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-indigo-500">
+            ${p.availableModels.map(m => `<option value="${m.id}" ${m.id === p.model ? 'selected' : ''}>${m.label} (${m.id})</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function changeProviderModel(id, newModel) {
+      const p = state.providers.find(x => x.id === id);
+      if (!p) return;
+      p.model = newModel;
+      const lbl = document.getElementById(`model-label-${p.id}`);
+      if (lbl) lbl.textContent = newModel;
+      showToast(`${p.name} switched to ${newModel}`, 'success');
+    }
+
+    function openExportModal() {
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function downloadStandaloneHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closeExportModal();
+      showToast('Downloaded index.html!', 'success');
+    }
+
+    // =========================================================================
+    // 9. TOAST NOTIFICATIONS
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200',
+        warn: 'bg-amber-500/15 border-amber-500/30 text-amber-200',
+        info: 'bg-zinc-900/95 border-zinc-700 text-zinc-200'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-3.5 py-2 rounded-xl border backdrop-blur-md text-xs font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>

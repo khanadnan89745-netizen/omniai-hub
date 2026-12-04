@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -58,7 +57,6 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Guarantee hidden always beats Tailwind Play CDN dynamic flex/grid classes */
     .is-hidden {
       display: none !important;
     }
@@ -80,6 +78,13 @@
     }
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(255, 255, 255, 0.22);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     .md-body p {
@@ -234,9 +239,9 @@
   <div class="flex-1 flex flex-col min-w-0 h-full bg-ag-bg">
 
     <!-- Top Minimal Header Bar -->
-    <header class="h-14 px-3 sm:px-4 border-b ag-border bg-ag-bg flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-surface transition-colors">
+    <header class="h-14 px-3 sm:px-4 border-b ag-border bg-ag-bg flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2 min-w-0 shrink">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-ag-surface transition-colors shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -244,10 +249,10 @@
         <h1 id="headerTaskTitle" class="text-xs sm:text-sm font-medium text-zinc-200 truncate">New Task</h1>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="modelPills" class="hidden md:flex items-center gap-1"></div>
+      <div class="flex items-center gap-2 min-w-0">
+        <div id="modelPills" class="hidden md:flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[52vw]"></div>
 
-        <div class="flex items-center p-0.5 rounded-lg bg-ag-panel border ag-border">
+        <div class="flex items-center p-0.5 rounded-lg bg-ag-panel border ag-border shrink-0">
           <button id="viewBtnGrid" onclick="setLayout('grid')"
             class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100">
             Grid
@@ -260,14 +265,14 @@
       </div>
     </header>
 
-    <!-- Mobile Model Enable/Disable Strip (clearly labeled so it doesn't look like Tabs) -->
+    <!-- Mobile Model Enable/Disable Strip -->
     <div id="modelPillsMobileWrapper" class="md:hidden px-3 py-2 border-b ag-border bg-ag-panel/50 shrink-0">
-      <div id="modelPillsMobile" class="grid grid-cols-4 gap-1.5"></div>
+      <div id="modelPillsMobile" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
     </div>
 
-    <!-- Tab Selector Bar (Underline style, only visible in Tabs mode when task has messages) -->
+    <!-- Tab Selector Bar (Only visible in Tabs mode when task has messages) -->
     <div id="tabBarWrapper" class="is-hidden px-3 sm:px-4 border-b ag-border bg-ag-bg shrink-0">
-      <div id="tabBar" class="max-w-3xl mx-auto flex items-center gap-1"></div>
+      <div id="tabBar" class="max-w-3xl mx-auto flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
     </div>
 
     <!-- Main Workspace Area -->
@@ -277,7 +282,7 @@
       <section id="emptyState" class="flex-1 flex flex-col items-center justify-center px-4 py-8">
         <div class="w-full max-w-2xl text-center">
           <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-2">What are we working on?</h2>
-          <p class="text-xs sm:text-sm text-zinc-500">Ask once across GPT, Claude, Gemini, and DeepSeek.</p>
+          <p class="text-xs sm:text-sm text-zinc-500">Ask once across GPT, Claude, Gemini, DeepSeek, GLM, Qwen, and MiniMax.</p>
         </div>
       </section>
 
@@ -348,6 +353,45 @@
           'deepseek-chat'
         ],
         dotColor: 'bg-cyan-400',
+        enabled: true
+      },
+      {
+        id: 'glm',
+        name: 'GLM',
+        model: 'z-ai/glm-5.3-flash',
+        candidates: [
+          'z-ai/glm-5.3-flash',
+          'z-ai/glm-5.4',
+          'z-ai/glm-5.3',
+          'z-ai/glm-5-turbo'
+        ],
+        dotColor: 'bg-violet-400',
+        enabled: true
+      },
+      {
+        id: 'qwen',
+        name: 'Qwen',
+        model: 'qwen/qwen3.8-flash',
+        candidates: [
+          'qwen/qwen3.8-flash',
+          'qwen/qwen4-max',
+          'qwen/qwen3.8-27b',
+          'qwen/qwen3-max'
+        ],
+        dotColor: 'bg-indigo-400',
+        enabled: true
+      },
+      {
+        id: 'minimax',
+        name: 'MiniMax',
+        model: 'minimax/minimax-m3.1-flash',
+        candidates: [
+          'minimax/minimax-m3.1-flash',
+          'minimax/minimax-m3',
+          'minimax/minimax-m2.7-highspeed',
+          'minimax/minimax-m2'
+        ],
+        dotColor: 'bg-rose-400',
         enabled: true
       }
     ];
@@ -607,13 +651,13 @@
 
       const pillHTML = (m, isMobile) => `
         <button onclick="toggleModel('${m.id}')" title="${m.enabled ? 'Disable' : 'Enable'} ${m.name}"
-          class="flex items-center ${isMobile ? 'justify-center px-2 py-1 text-[11px]' : 'px-2.5 py-1 text-[11px]'} gap-1.5 rounded-md border font-medium transition-colors shrink-0 ${
+          class="flex items-center ${isMobile ? 'px-2.5 py-1 text-[11px]' : 'px-2.5 py-1 text-[11px]'} gap-1.5 rounded-md border font-medium transition-colors shrink-0 ${
             m.enabled
               ? 'bg-ag-surface border-white/15 text-zinc-100'
               : 'bg-transparent ag-border text-zinc-500 hover:text-zinc-300 opacity-60'
           }">
           <span class="w-1.5 h-1.5 rounded-full shrink-0 ${m.enabled ? m.dotColor : 'bg-zinc-600'}"></span>
-          <span class="truncate">${m.name}</span>
+          <span class="whitespace-nowrap">${m.name}</span>
           ${isMobile ? `<span class="text-[9px] ${m.enabled ? 'text-zinc-400' : 'text-zinc-600'}">${m.enabled ? '✓' : '+'}</span>` : ''}
         </button>
       `;
@@ -694,7 +738,6 @@
       const isTabs = state.layout === 'tabs';
 
       if (isTabs) {
-        // Fill exact available height with no double scrollbar
         mainEl.className = 'flex-1 min-h-0 overflow-hidden relative flex flex-col';
         gridEl.className = 'flex-1 min-h-0 w-full max-w-3xl mx-auto p-3 sm:p-4 flex flex-col';
 
@@ -705,13 +748,13 @@
           const busy = st === 'thinking' || st === 'streaming' || st === 'queued';
           return `
             <button onclick="selectTab('${m.id}')"
-              class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-2 text-xs font-medium border-b-2 transition-colors ${
+              class="shrink-0 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium border-b-2 transition-colors ${
                 isActive
                   ? 'border-blue-400 text-zinc-100'
                   : 'border-transparent text-zinc-500 hover:text-zinc-300'
               }">
               <span id="tab-dot-${m.id}" class="w-1.5 h-1.5 rounded-full ${m.dotColor} ${busy ? 'animate-pulse' : ''}"></span>
-              <span class="truncate">${m.name}</span>
+              <span class="whitespace-nowrap">${m.name}</span>
             </button>
           `;
         }).join('');
@@ -834,7 +877,6 @@
       const st = runtimeStatus[modelId] || 'idle';
       const busy = st === 'thinking' || st === 'streaming' || st === 'queued';
 
-      // Sync tab pulsing indicator even for background tabs
       const tabDot = document.getElementById(`tab-dot-${modelId}`);
       if (tabDot) {
         tabDot.classList.toggle('animate-pulse', busy);

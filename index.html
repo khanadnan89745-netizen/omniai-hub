@@ -79,13 +79,6 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(255, 255, 255, 0.22);
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
 
     .md-body p {
       margin-bottom: 0.65rem;
@@ -249,30 +242,26 @@
         <h1 id="headerTaskTitle" class="text-xs sm:text-sm font-medium text-zinc-200 truncate">New Task</h1>
       </div>
 
-      <div class="flex items-center gap-2 min-w-0">
-        <div id="modelPills" class="hidden md:flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[52vw]"></div>
-
-        <div class="flex items-center p-0.5 rounded-lg bg-ag-panel border ag-border shrink-0">
-          <button id="viewBtnGrid" onclick="setLayout('grid')"
-            class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100">
-            Grid
-          </button>
-          <button id="viewBtnTabs" onclick="setLayout('tabs')"
-            class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300">
-            Tabs
-          </button>
-        </div>
+      <div class="flex items-center p-0.5 rounded-lg bg-ag-panel border ag-border shrink-0">
+        <button id="viewBtnGrid" onclick="setLayout('grid')"
+          class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors bg-ag-surface text-zinc-100">
+          Grid
+        </button>
+        <button id="viewBtnTabs" onclick="setLayout('tabs')"
+          class="px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors text-zinc-500 hover:text-zinc-300">
+          Tabs
+        </button>
       </div>
     </header>
 
-    <!-- Mobile Model Enable/Disable Strip -->
-    <div id="modelPillsMobileWrapper" class="md:hidden px-3 py-2 border-b ag-border bg-ag-panel/50 shrink-0">
-      <div id="modelPillsMobile" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+    <!-- All-Screen Wrapped Model Selector Bar (all 7 models always visible) -->
+    <div class="px-3 sm:px-4 py-2 border-b ag-border bg-ag-panel/40 shrink-0">
+      <div id="modelPills" class="flex flex-wrap items-center gap-1.5"></div>
     </div>
 
     <!-- Tab Selector Bar (Only visible in Tabs mode when task has messages) -->
     <div id="tabBarWrapper" class="is-hidden px-3 sm:px-4 border-b ag-border bg-ag-bg shrink-0">
-      <div id="tabBar" class="max-w-3xl mx-auto flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+      <div id="tabBar" class="max-w-3xl mx-auto flex flex-wrap items-center gap-1"></div>
     </div>
 
     <!-- Main Workspace Area -->
@@ -436,7 +425,15 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) state.tasks = parsed;
+          if (Array.isArray(parsed)) {
+            state.tasks = parsed.map(t => {
+              const threads = t.threads || {};
+              MODEL_CONFIGS.forEach(m => {
+                if (!Array.isArray(threads[m.id])) threads[m.id] = [];
+              });
+              return { ...t, threads };
+            });
+          }
         }
       } catch (e) {
         state.tasks = [];
@@ -646,28 +643,21 @@
     }
 
     function renderModelPills() {
-      const desktopEl = document.getElementById('modelPills');
-      const mobileEl = document.getElementById('modelPillsMobile');
+      const el = document.getElementById('modelPills');
+      if (!el) return;
 
-      const pillHTML = (m, isMobile) => `
+      el.innerHTML = state.models.map(m => `
         <button onclick="toggleModel('${m.id}')" title="${m.enabled ? 'Disable' : 'Enable'} ${m.name}"
-          class="flex items-center ${isMobile ? 'px-2.5 py-1 text-[11px]' : 'px-2.5 py-1 text-[11px]'} gap-1.5 rounded-md border font-medium transition-colors shrink-0 ${
+          class="flex items-center px-2.5 py-1 text-[11px] gap-1.5 rounded-md border font-medium transition-colors ${
             m.enabled
               ? 'bg-ag-surface border-white/15 text-zinc-100'
               : 'bg-transparent ag-border text-zinc-500 hover:text-zinc-300 opacity-60'
           }">
           <span class="w-1.5 h-1.5 rounded-full shrink-0 ${m.enabled ? m.dotColor : 'bg-zinc-600'}"></span>
           <span class="whitespace-nowrap">${m.name}</span>
-          ${isMobile ? `<span class="text-[9px] ${m.enabled ? 'text-zinc-400' : 'text-zinc-600'}">${m.enabled ? '✓' : '+'}</span>` : ''}
+          <span class="text-[9px] ${m.enabled ? 'text-zinc-400' : 'text-zinc-600'}">${m.enabled ? '✓' : '+'}</span>
         </button>
-      `;
-
-      if (desktopEl) {
-        desktopEl.innerHTML = state.models.map(m => pillHTML(m, false)).join('');
-      }
-      if (mobileEl) {
-        mobileEl.innerHTML = state.models.map(m => pillHTML(m, true)).join('');
-      }
+      `).join('');
     }
 
     function toggleModel(modelId) {
@@ -748,7 +738,7 @@
           const busy = st === 'thinking' || st === 'streaming' || st === 'queued';
           return `
             <button onclick="selectTab('${m.id}')"
-              class="shrink-0 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-medium border-b-2 transition-colors ${
+              class="flex items-center justify-center gap-1.5 py-2 px-2.5 text-xs font-medium border-b-2 transition-colors ${
                 isActive
                   ? 'border-blue-400 text-zinc-100'
                   : 'border-transparent text-zinc-500 hover:text-zinc-300'
